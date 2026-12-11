@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Importação Dedicada OCIE</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--red:#e30613;--ink:#1b1f2a;--mut:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#fff;border-bottom:3px solid var(--red);padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header img{height:38px}
+header h1{font-size:17px;margin:0;flex:1}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card p.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:2px solid #fca5a5;border-color:var(--red)}
+textarea{min-height:60px}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #d1d5db}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.drop{border:2px dashed #d1d5db;border-radius:12px;padding:26px;text-align:center;cursor:pointer;background:#fafafa}
+.drop.on{border-color:var(--red);background:#fff1f2}
+.drop b{display:block;font-size:15px;margin-bottom:4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:13px}
+.stat b{font-size:16px;display:block}
+.stat.warn b{color:var(--warn)} .stat.bad b{color:var(--bad)} .stat.ok b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9fafb;text-align:left;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;font-size:12px;color:var(--mut);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #f1f1f1;vertical-align:middle}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.off{opacity:.45}
+tr.det td{background:#fafafa;font-size:12px;color:#374151}
+.th img{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block}
+.th .nf{width:46px;height:46px;border:1px dashed #d1d5db;border-radius:6px;font-size:10px;color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;margin:1px}
+.tag.w{background:#fef3c7;color:#92400e}.tag.b{background:#fee2e2;color:#991b1b}
+.brk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px}
+.brk span{display:flex;justify-content:space-between}
+a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
+#login{max-width:340px;margin:12vh auto}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filt input{max-width:260px}
+.filt select{max-width:220px}
+.tbl{overflow:auto;max-height:70vh}
+.banner{background:#fef3c7;border:1px solid #fcd34d;color:#78350f;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px}
+</style>
+</head>
+<body>
+<!-- admin-ocie-v1 -->
+<div id="login" class="card">
+  <h2>Painel da Importação Dedicada</h2>
+  <p class="sub">Área restrita</p>
+  <label>Senha</label>
+  <input id="senha" type="password" onkeydown="if(event.key==='Enter')entrar()">
+  <div style="margin-top:12px"><button class="btn red" onclick="entrar()">Entrar</button></div>
+  <div id="erroLogin" class="hint" style="color:var(--bad)"></div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <img src="logo-unitoys.png" alt="Unitoys" onerror="this.style.display='none'">
+  <img src="logo-ocie.png" alt="OCIE">
+  <h1>Painel · Importação Dedicada OCIE</h1>
+  <a class="btn ghost" href="index.html" target="_blank" style="text-decoration:none">Abrir o site ↗</a>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="step">1</span>Planilha do mês</h2>
+    <p class="sub">Envie a planilha com preço FOB, MOQ e caixa de cada item. Ela substitui a lista atual inteira.
+      <a class="lk" href="Modelo planilha OCIE.xlsx" download>Baixar o modelo da planilha</a></p>
+    <div id="drop" class="drop" onclick="document.getElementById('arq').click()">
+      <b>Clique aqui ou arraste a planilha (.xlsx ou .csv)</b>
+      <span class="hint">As colunas são reconhecidas pelo nome: CODIGO, DESCRICAO, CATEGORIA, FOB_USD, MOQ, PCS_CAIXA, CBM_CAIXA…</span>
+    </div>
+    <input id="arq" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="lerArquivo(this.files[0])">
+    <div id="resumoArq" class="hint"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Premissas do cálculo</h2>
+    <p class="sub">Valores usados em todos os itens. Um item com II_%, IPI_% ou MARKUP_% preenchido na planilha usa o valor dele. Ficam guardados só neste navegador: o site publicado não mostra FOB, custo nem margem.</p>
+    <div class="grid" id="premissas"></div>
+    <div class="grid" style="margin-top:12px;grid-template-columns:1fr 2fr">
+      <div><label>WhatsApp que recebe os pedidos (com 55 + DDD)</label><input id="p_whatsapp" placeholder="5547999999999" oninput="mudouPremissa()"></div>
+      <div><label>Texto de condições (aparece no site e no pedido)</label><textarea id="p_condicoes" oninput="mudouPremissa()"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Conferência dos preços</h2>
+    <div class="stats" id="stats"></div>
+    <div class="filt">
+      <input id="busca" placeholder="Buscar código ou nome" oninput="desenhar()">
+      <select id="fprob" onchange="desenhar()">
+        <option value="">Todos os itens</option>
+        <option value="prob">Só itens com alerta</option>
+        <option value="semfoto">Só itens sem foto</option>
+        <option value="off">Só itens inativos</option>
+      </select>
+    </div>
+    <div class="tbl">
+    <table>
+      <thead><tr><th></th><th>Código</th><th>Descrição</th><th>Categoria</th><th class="n">FOB US$</th><th class="n">MOQ</th><th class="n">Pç/cx</th><th class="n">m³/pç</th><th class="n">Custo nac. R$</th><th class="n">Preço site R$</th><th class="n">× FOB</th><th>Alertas</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Publicar</h2>
+    <p class="sub">Baixe o arquivo <b>ocie-dados.json</b>, coloque na pasta do site (substituindo o antigo) e envie pelo GitHub Desktop. O site atualiza sozinho em 1 minuto.</p>
+    <button class="btn red" id="btnPub" onclick="baixarJson()">⬇ Baixar ocie-dados.json</button>
+    <button class="btn ghost" onclick="baixarConferencia()">Baixar conferência em Excel</button>
+    <div id="pubHint" class="hint"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== Cálculo de custo nacionalizado (por peça) — calc-v1 =====
+var PREMISSAS_PADRAO = {
+  dolar: 5.40,              // R$ por US$ (dólar de referência)
+  frete_container_usd: 4500,// frete marítimo de 1 container 40HC, China → porto BR (US$)
+  cbm_container: 68,        // m³ aproveitáveis no container
+  seguro_pct: 0.3,          // seguro internacional, % sobre FOB+frete
+  ii_pct: 20,               // Imposto de Importação padrão
+  ipi_pct: 0,               // IPI padrão
+  pis_pct: 2.10,            // PIS-Importação
+  cofins_pct: 9.65,         // COFINS-Importação
+  afrmm_pct: 8,             // AFRMM, % sobre o frete marítimo
+  icms_pct: 4,              // ICMS efetivo na importação (por dentro)
+  despesas_pct: 8,          // despachante, porto, armazenagem, frete até o CD — % sobre FOB em R$
+  markup_pct: 30,           // margem Unitoys sobre o custo nacionalizado
+  prazo_texto: '4 a 5 meses',
+  whatsapp: '',             // número que recebe os pedidos, só dígitos com DDI (ex.: 5547999999999)
+  condicoes: 'Preço estimado com o dólar de referência. O valor final acompanha a variação cambial até o fechamento do câmbio. Prazo de chegada estimado, podendo variar.'
+};
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return NaN;
+  if (typeof v === 'number') return v;
+  var s = String(v).replace(/[^\d,.\-]/g, '');
+  if (s.indexOf(',') > -1 && s.indexOf('.') > -1) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.indexOf(',') > -1) s = s.replace(',', '.');
+  return parseFloat(s);
+}
+
+function r2(v) { return Math.round(v * 100) / 100; }
+
+// item: {fob_usd, pcs_caixa, cbm_caixa, ii_pct?, ipi_pct?, markup_pct?}
+function calcularItem(item, p) {
+  var pct = function (campo) {
+    var v = num(item[campo]);
+    return (isNaN(v) ? num(p[campo]) : v) / 100;
+  };
+  var dolar = num(p.dolar);
+  var fobUsd = num(item.fob_usd);
+  var pcs = Math.max(1, num(item.pcs_caixa) || 1);
+  var cbmUnit = num(item.cbm_caixa) / pcs;
+  if (isNaN(cbmUnit)) cbmUnit = 0;
+
+  var fob = fobUsd * dolar;
+  var frete = (num(p.frete_container_usd) / num(p.cbm_container)) * cbmUnit * dolar;
+  var seguro = (fob + frete) * num(p.seguro_pct) / 100;
+  var va = fob + frete + seguro;                       // valor aduaneiro
+  var ii = va * pct('ii_pct');
+  var ipi = (va + ii) * pct('ipi_pct');
+  var pis = va * num(p.pis_pct) / 100;
+  var cofins = va * num(p.cofins_pct) / 100;
+  var afrmm = frete * num(p.afrmm_pct) / 100;
+  var icmsRate = num(p.icms_pct) / 100;
+  var baseIcms = (va + ii + ipi + pis + cofins + afrmm) / (1 - icmsRate);
+  var icms = baseIcms * icmsRate;
+  var despesas = fob * num(p.despesas_pct) / 100;
+  var custo = va + ii + ipi + pis + cofins + afrmm + icms + despesas;
+  var preco = custo * (1 + pct('markup_pct'));
+
+  return {
+    cbm_unit: cbmUnit, fob_brl: r2(fob), frete: r2(frete), seguro: r2(seguro), valor_aduaneiro: r2(va),
+    ii: r2(ii), ipi: r2(ipi), pis: r2(pis), cofins: r2(cofins), afrmm: r2(afrmm), icms: r2(icms),
+    despesas: r2(despesas), custo: r2(custo), preco: r2(preco),
+    fator: fob > 0 ? preco / fob : NaN
+  };
+}
+
+// ===== fim calc-v1 =====
+
+
+var SENHA = 'ocie2026';
+var CAMPOS = [
+  ['dolar', 'Dólar de referência (R$)', 0.01],
+  ['frete_container_usd', 'Frete do container 40HC (US$)', 50],
+  ['cbm_container', 'm³ úteis no container', 1],
+  ['seguro_pct', 'Seguro internacional (%)', 0.05],
+  ['ii_pct', 'II padrão (%)', 0.5],
+  ['ipi_pct', 'IPI padrão (%)', 0.5],
+  ['pis_pct', 'PIS-Importação (%)', 0.05],
+  ['cofins_pct', 'COFINS-Importação (%)', 0.05],
+  ['afrmm_pct', 'AFRMM sobre o frete (%)', 0.5],
+  ['icms_pct', 'ICMS efetivo na importação (%)', 0.1],
+  ['despesas_pct', 'Despesas de nacionalização e frete até o CD (% do FOB)', 0.5],
+  ['markup_pct', 'Margem Unitoys sobre o custo (%)', 1],
+  ['prazo_texto', 'Prazo de chegada (texto)', null]
+];
+var ALIAS = {
+  codigo: ['codigo', 'cod', 'item', 'itemno', 'item no', 'model', 'modelo', 'ref', 'referencia', 'sku', 'artno'],
+  descricao: ['descricao', 'desc', 'description', 'nome', 'produto', 'name', 'productname'],
+  categoria: ['categoria', 'category', 'grupo', 'linha'],
+  fob_usd: ['fobusd', 'fob', 'fobprice', 'price', 'preco', 'precofob', 'unitprice', 'usd', 'precousd'],
+  moq: ['moq', 'minimo', 'qtdminima', 'minqty', 'minorder'],
+  pcs_caixa: ['pcscaixa', 'pcsctn', 'pcsporcaixa', 'qtyctn', 'pccaixa', 'pecasporcaixa', 'pcs', 'qtdcaixa', 'pcsperctn'],
+  cbm_caixa: ['cbmcaixa', 'cbm', 'cbmctn', 'm3', 'm3caixa', 'volume', 'packagecbm', 'meas'],
+  ii_pct: ['ii', 'iipct', 'ii%'],
+  ipi_pct: ['ipi', 'ipipct', 'ipi%'],
+  markup_pct: ['markup', 'markuppct', 'markup%', 'margem', 'margempct', 'margem%'],
+  ncm: ['ncm', 'hscode', 'hs'],
+  ativo: ['ativo', 'active', 'status'],
+  obs: ['obs', 'observacao', 'observacoes', 'remark', 'remarks', 'nota']
+};
+
+var P = JSON.parse(JSON.stringify(PREMISSAS_PADRAO));
+var ITENS = [];
+var FOTOS = {};
+var abertos = {};
+
+function entrar() {
+  if (document.getElementById('senha').value !== SENHA) {
+    document.getElementById('erroLogin').textContent = 'Senha incorreta.'; return;
+  }
+  try { sessionStorage.setItem('ocieAdm', '1'); } catch (e) {}
+  iniciar();
+}
+function iniciar() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  montarPremissas();
+  Promise.all([
+    fetch('indice-fotos.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    fetch('ocie-dados.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
+  ]).then(function (res) {
+    FOTOS = res[0] || {};
+    var d = res[1];
+    var salvo = null;
+    try { salvo = JSON.parse(localStorage.getItem('ociePremissas') || 'null'); if (salvo) for (var k in salvo) P[k] = salvo[k]; } catch (e) {}
+    if (d) {
+      var cfg = d.config || {};
+      ['prazo_texto', 'whatsapp', 'condicoes'].forEach(function (k) { if (cfg[k] !== undefined && !(salvo && salvo[k])) P[k] = cfg[k]; });
+      document.getElementById('resumoArq').textContent = 'Hoje o site tem ' + (d.itens || []).length + ' itens (publicados em ' + (d.atualizado || '?') + ', dólar R$ ' + brl(cfg.dolar) + '). Envie a planilha para recalcular.';
+    }
+    montarPremissas();
+    desenhar();
+  });
+}
+try { if (sessionStorage.getItem('ocieAdm') === '1') iniciar(); } catch (e) {}
+
+function montarPremissas() {
+  var h = '';
+  CAMPOS.forEach(function (c) {
+    var t = c[2] === null ? 'text' : 'number';
+    h += '<div><label>' + c[1] + '</label><input id="p_' + c[0] + '" type="' + t + '"' + (c[2] ? ' step="' + c[2] + '"' : '') +
+      ' value="' + (P[c[0]] === undefined ? '' : P[c[0]]) + '" oninput="mudouPremissa()"></div>';
+  });
+  document.getElementById('premissas').innerHTML = h;
+  document.getElementById('p_whatsapp').value = P.whatsapp || '';
+  document.getElementById('p_condicoes').value = P.condicoes || '';
+}
+function mudouPremissa() {
+  CAMPOS.forEach(function (c) {
+    var v = document.getElementById('p_' + c[0]).value;
+    P[c[0]] = c[2] === null ? v : num(v);
+  });
+  P.whatsapp = document.getElementById('p_whatsapp').value.replace(/\D/g, '');
+  P.condicoes = document.getElementById('p_condicoes').value;
+  try { localStorage.setItem('ociePremissas', JSON.stringify(P)); } catch (e) {}
+  desenhar();
+}
+
+// ---------- leitura da planilha ----------
+var drop = document.getElementById('drop');
+['dragover', 'dragenter'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('on'); }); });
+['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('on'); }); });
+drop.addEventListener('drop', function (ev) { if (ev.dataTransfer.files[0]) lerArquivo(ev.dataTransfer.files[0]); });
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]/g, '');
+}
+function lerArquivo(f) {
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function (e) {
+    var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+    var ws = wb.Sheets['Itens'] || wb.Sheets[wb.SheetNames[0]];
+    var linhas = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+    // acha a linha de cabeçalho (a primeira que tem algo parecido com código e preço)
+    var hi = -1, mapa = {};
+    for (var r = 0; r < Math.min(linhas.length, 15) && hi < 0; r++) {
+      var m = mapear(linhas[r]);
+      if (m.codigo !== undefined && m.fob_usd !== undefined) { hi = r; mapa = m; }
+    }
+    if (hi < 0) { alert('Não encontrei as colunas de CÓDIGO e PREÇO FOB nesta planilha. Use o modelo.'); return; }
+    var novos = [], vistos = {}, dup = 0;
+    for (var i = hi + 1; i < linhas.length; i++) {
+      var L = linhas[i];
+      var g = function (k) { return mapa[k] === undefined ? '' : L[mapa[k]]; };
+      var cod = String(g('codigo')).trim().toUpperCase().replace(/\.0$/, '');
+      if (!cod || isNaN(num(g('fob_usd')))) continue;
+      if (vistos[cod]) { dup++; continue; }
+      vistos[cod] = 1;
+      var at = String(g('ativo')).trim().toUpperCase();
+      novos.push({
+        codigo: cod, descricao: String(g('descricao')).trim(), categoria: String(g('categoria')).trim() || 'Outros',
+        fob_usd: num(g('fob_usd')), moq: num(g('moq')), pcs_caixa: num(g('pcs_caixa')), cbm_caixa: num(g('cbm_caixa')),
+        ii_pct: g('ii_pct') === '' ? '' : num(g('ii_pct')), ipi_pct: g('ipi_pct') === '' ? '' : num(g('ipi_pct')),
+        markup_pct: g('markup_pct') === '' ? '' : num(g('markup_pct')),
+        ncm: String(g('ncm')).trim(), ativo: !(at === 'N' || at === 'NAO' || at === 'NÃO' || at === '0' || at === 'INATIVO'),
+        obs: String(g('obs')).trim()
+      });
+    }
+    ITENS = novos;
+    var reconhecidas = Object.keys(mapa).join(', ');
+    document.getElementById('resumoArq').innerHTML = '<b>' + f.name + '</b>: ' + novos.length + ' itens lidos' +
+      (dup ? ' · ' + dup + ' códigos repetidos ignorados' : '') + '<br>Colunas reconhecidas: ' + reconhecidas;
+    desenhar();
+  };
+  rd.readAsArrayBuffer(f);
+}
+function mapear(cab) {
+  var m = {};
+  cab.forEach(function (c, i) {
+    var n = norm(c);
+    if (!n) return;
+    for (var k in ALIAS) {
+      if (m[k] !== undefined) continue;
+      if (ALIAS[k].some(function (a) { return norm(a) === n; })) { m[k] = i; return; }
+    }
+  });
+  return m;
+}
+
+// ---------- validação e tabela ----------
+function alertas(it, c) {
+  var a = [];
+  if (!(it.fob_usd > 0)) a.push(['b', 'sem preço FOB']);
+  if (!(it.moq > 0)) a.push(['b', 'sem MOQ']);
+  if (!(it.cbm_caixa > 0)) a.push(['w', 'sem m³ (frete = 0)']);
+  if (!(it.pcs_caixa > 0)) a.push(['w', 'sem pç/caixa (usando 1)']);
+  if (it.moq > 0 && it.pcs_caixa > 1 && it.moq % it.pcs_caixa) a.push(['w', 'MOQ não fecha caixa']);
+  if (!it.descricao) a.push(['w', 'sem descrição']);
+  if (!FOTOS[it.codigo]) a.push(['w', 'sem foto']);
+  if (c.cbm_unit > 1.5) a.push(['w', 'm³ alto: conferir']);
+  return a;
+}
+function brl(v) { return isNaN(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function desenhar() {
+  var q = norm(document.getElementById('busca').value), fp = document.getElementById('fprob').value;
+  var nAtivo = 0, nProb = 0, nFoto = 0, nBloq = 0, h = '', mostrados = 0;
+  ITENS.forEach(function (it, idx) {
+    var c = calcularItem(it, P), al = alertas(it, c);
+    var bloq = al.some(function (x) { return x[0] === 'b'; });
+    if (it.ativo) nAtivo++;
+    if (al.length) nProb++;
+    if (!FOTOS[it.codigo]) nFoto++;
+    if (bloq && it.ativo) nBloq++;
+    if (q && norm(it.codigo + ' ' + it.descricao).indexOf(q) < 0) return;
+    if (fp === 'prob' && !al.length) return;
+    if (fp === 'semfoto' && FOTOS[it.codigo]) return;
+    if (fp === 'off' && it.ativo) return;
+    if (++mostrados > 600) return;
+    var f = FOTOS[it.codigo];
+    h += '<tr class="' + (it.ativo ? '' : 'off') + '">' +
+      '<td class="th">' + (f ? '<img loading="lazy" src="' + f.foto + '">' : '<div class="nf">sem foto</div>') + '</td>' +
+      '<td><b>' + esc(it.codigo) + '</b>' + (f ? '<br><span class="hint">pág. ' + f.pagina + '</span>' : '') + '</td>' +
+      '<td>' + esc(it.descricao) + '</td><td>' + esc(it.categoria) + '</td>' +
+      '<td class="n">' + brl(it.fob_usd) + '</td><td class="n">' + (it.moq || '—') + '</td><td class="n">' + (it.pcs_caixa || '—') + '</td>' +
+      '<td class="n">' + (c.cbm_unit ? c.cbm_unit.toFixed(3) : '—') + '</td>' +
+      '<td class="n">' + brl(c.custo) + '</td><td class="n"><b>' + brl(c.preco) + '</b></td>' +
+      '<td class="n">' + (isNaN(c.fator) ? '—' : c.fator.toFixed(2)) + '</td>' +
+      '<td>' + al.map(function (x) { return '<span class="tag ' + x[0] + '">' + x[1] + '</span>'; }).join('') +
+      ' <a class="lk" onclick="abrir(' + idx + ')">' + (abertos[idx] ? 'fechar' : 'ver conta') + '</a></td></tr>';
+    if (abertos[idx]) {
+      h += '<tr class="det"><td></td><td colspan="11"><div class="brk">' +
+        [['FOB em R$', c.fob_brl], ['Frete internacional', c.frete], ['Seguro', c.seguro], ['Valor aduaneiro', c.valor_aduaneiro],
+         ['II', c.ii], ['IPI', c.ipi], ['PIS', c.pis], ['COFINS', c.cofins], ['AFRMM', c.afrmm], ['ICMS', c.icms],
+         ['Despesas e frete CD', c.despesas], ['= Custo nacionalizado', c.custo], ['Preço no site', c.preco]]
+        .map(function (x) { return '<span>' + x[0] + ' <b>R$ ' + brl(x[1]) + '</b></span>'; }).join('') + '</div></td></tr>';
+    }
+  });
+  if (mostrados > 600) h += '<tr><td colspan="12" class="hint">Mostrando 600 de ' + mostrados + '. Use a busca para achar os demais.</td></tr>';
+  document.getElementById('tb').innerHTML = h || '<tr><td colspan="12" class="hint" style="padding:20px">Nenhum item. Envie a planilha no passo 1.</td></tr>';
+  document.getElementById('stats').innerHTML =
+    '<div class="stat"><b>' + ITENS.length + '</b>itens na planilha</div>' +
+    '<div class="stat ok"><b>' + nAtivo + '</b>ativos no site</div>' +
+    '<div class="stat ' + (nProb ? 'warn' : 'ok') + '"><b>' + nProb + '</b>com alerta</div>' +
+    '<div class="stat ' + (nFoto ? 'warn' : 'ok') + '"><b>' + nFoto + '</b>sem foto</div>' +
+    '<div class="stat ' + (nBloq ? 'bad' : 'ok') + '"><b>' + nBloq + '</b>ativos sem preço ou MOQ (não vão para o site)</div>';
+  document.getElementById('btnPub').disabled = !ITENS.length;
+}
+function abrir(i) { abertos[i] = !abertos[i]; desenhar(); }
+
+// ---------- publicar ----------
+function hoje() {
+  var d = new Date();
+  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+function gerarDados() {
+  var itens = [];
+  ITENS.forEach(function (it) {
+    var c = calcularItem(it, P);
+    var ok = it.ativo && it.fob_usd > 0 && it.moq > 0 && c.preco > 0;
+    if (!ok) return;
+    var f = FOTOS[it.codigo];
+    var pcs = Math.max(1, it.pcs_caixa || 1);
+    itens.push({
+      codigo: it.codigo, descricao: it.descricao, categoria: it.categoria || 'Outros', obs: it.obs || '',
+      preco: c.preco, moq: it.moq, multiplo: pcs, pcs_caixa: pcs, cbm_unit: +c.cbm_unit.toFixed(5),
+      foto: f ? f.foto : '', pagina: f ? f.pagina : null
+    });
+  });
+  // só o que o lojista pode ver: nada de FOB, custo ou margem
+  var config = { dolar: P.dolar, prazo_texto: P.prazo_texto, whatsapp: P.whatsapp, condicoes: P.condicoes };
+  return { versao: 1, atualizado: hoje(), exemplo: false, config: config, itens: itens };
+}
+function baixar(nome, conteudo, tipo) {
+  var b = new Blob([conteudo], { type: tipo }); var a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+}
+function baixarJson() {
+  if (!P.whatsapp) { if (!confirm('O WhatsApp que recebe os pedidos está vazio. Baixar mesmo assim?')) return; }
+  var d = gerarDados();
+  baixar('ocie-dados.json', JSON.stringify(d), 'application/json');
+  document.getElementById('pubHint').textContent = d.itens.length + ' itens publicados com dólar R$ ' + brl(P.dolar) + '. Agora coloque o arquivo na pasta do site e envie pelo GitHub Desktop.';
+}
+function baixarConferencia() {
+  var rows = ITENS.map(function (it) {
+    var c = calcularItem(it, P);
+    return { Codigo: it.codigo, Descricao: it.descricao, Categoria: it.categoria, Ativo: it.ativo ? 'S' : 'N', FOB_USD: it.fob_usd, MOQ: it.moq,
+      Pcs_caixa: it.pcs_caixa, CBM_caixa: it.cbm_caixa, CBM_peca: +c.cbm_unit.toFixed(5), FOB_BRL: c.fob_brl, Frete: c.frete, Seguro: c.seguro,
+      Valor_aduaneiro: c.valor_aduaneiro, II: c.ii, IPI: c.ipi, PIS: c.pis, COFINS: c.cofins, AFRMM: c.afrmm, ICMS: c.icms,
+      Despesas: c.despesas, Custo_nacionalizado: c.custo, Preco_site: c.preco, Fator_sobre_FOB: +(c.fator || 0).toFixed(3),
+      Alertas: alertas(it, c).map(function (x) { return x[1]; }).join('; ') };
+  });
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Conferencia');
+  var pr = CAMPOS.map(function (c) { return { Premissa: c[1], Valor: P[c[0]] }; });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pr), 'Premissas');
+  XLSX.writeFile(wb, 'Conferencia OCIE ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+</script>
+</body>
+</html>

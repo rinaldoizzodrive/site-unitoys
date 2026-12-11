@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Importação Dedicada OCIE · Unitoys</title>
+<meta name="description" content="Compre direto da fábrica OCIE com a Unitoys: importação dedicada FOB China, chegada em 4 a 5 meses.">
+<meta property="og:title" content="Importação Dedicada OCIE · Unitoys">
+<meta property="og:description" content="Carros elétricos, UTVs, motos, patinetes e mais, direto da fábrica. Pedido mínimo por item.">
+<meta property="og:image" content="catalogo/p1.jpg">
+<link rel="icon" href="logo-ocie.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+:root{--red:#e30613;--red2:#b80010;--yel:#ffd400;--ink:#151922;--mut:#6b7280;--line:#e7e8ec;--bg:#f4f5f7;--ok:#16a34a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;padding-bottom:90px}
+button{font:inherit;cursor:pointer}
+/* topo */
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.logos{display:flex;align-items:center;gap:10px}
+.logos img{height:40px;width:auto;display:block}
+.logos .x{color:#c4c6cc;font-size:18px}
+.utx{font-weight:900;font-size:24px;letter-spacing:-.5px;color:var(--red)}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:16px}
+.ttl span{font-size:12px;color:var(--mut)}
+.prazo{background:var(--yel);color:#3b2f00;font-weight:700;border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap}
+.hero{background:linear-gradient(100deg,var(--red) 0%,var(--red2) 100%);color:#fff}
+.hero .in{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.passo{display:flex;gap:10px;align-items:flex-start}
+.passo i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;background:#fff;color:var(--red);font-weight:800;display:flex;align-items:center;justify-content:center}
+.passo b{display:block;font-size:13px}
+.passo span{font-size:12px;opacity:.88}
+.aviso{max-width:1320px;margin:12px auto 0;padding:0 16px}
+.aviso div{background:#fff7d6;border:1px solid #f4dd7a;color:#5c4700;border-radius:10px;padding:9px 13px;font-size:12.5px}
+.exemplo{background:#fee2e2!important;border-color:#fca5a5!important;color:#7f1d1d!important;font-weight:600}
+/* filtros */
+.bar{position:sticky;top:0;z-index:20;background:rgba(244,245,247,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.busca{flex:1 1 240px;position:relative}
+.busca input{width:100%;padding:10px 12px 10px 36px;border:1px solid #d6d8de;border-radius:10px;font:inherit;background:#fff}
+.busca svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+select.ord{padding:10px;border:1px solid #d6d8de;border-radius:10px;font:inherit;background:#fff}
+.tg{border:1px solid #d6d8de;background:#fff;border-radius:10px;padding:9px 12px;font-weight:600;white-space:nowrap}
+.tg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tg .n{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
+.chips{max-width:1320px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.chip{border:1px solid #d6d8de;background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip small{opacity:.7}
+/* grade */
+.grade{max-width:1320px;margin:14px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,border-color .15s}
+.card.sel{border-color:var(--red);box-shadow:0 0 0 2px rgba(227,6,19,.18)}
+.foto{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;border-bottom:1px solid #f0f0f2}
+.foto img{max-width:92%;max-height:92%;object-fit:contain}
+.foto .sf{color:#b5b8c0;font-size:12px}
+.foto .pg{position:absolute;right:8px;bottom:8px;background:rgba(21,25,34,.75);color:#fff;font-size:11px;border-radius:6px;padding:3px 7px}
+.corpo{padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cod{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.3px}
+.nome{font-weight:600;line-height:1.25;min-height:2.5em}
+.obs{font-size:11.5px;color:var(--mut)}
+.preco{font-size:20px;font-weight:800;color:var(--ink)}
+.preco small{font-size:12px;color:var(--mut);font-weight:500}
+.regra{display:flex;gap:6px;flex-wrap:wrap}
+.regra span{background:var(--bg);border-radius:6px;padding:3px 7px;font-size:11.5px;color:#374151}
+.regra span.m{background:#fff1f2;color:var(--red2);font-weight:700}
+.qtd{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px}
+.qtd button{width:38px;height:38px;border-radius:10px;border:1px solid #d6d8de;background:#fff;font-size:20px;line-height:1;font-weight:700;color:var(--ink)}
+.qtd button.mais{background:var(--red);border-color:var(--red);color:#fff}
+.qtd input{width:70px;height:38px;text-align:center;border:1px solid #d6d8de;border-radius:10px;font:inherit;font-weight:700;font-size:15px}
+.qtd .sub{flex:1;text-align:right;font-size:12px;color:var(--mut);line-height:1.2}
+.qtd .sub b{display:block;color:var(--ink);font-size:14px}
+.mais-itens{text-align:center;margin:10px 0 30px}
+.mais-itens button{border:1px solid #d6d8de;background:#fff;border-radius:10px;padding:11px 20px;font-weight:600}
+.vazio{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0}
+/* rodapé */
+.rod{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink);color:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.15);padding-bottom:env(safe-area-inset-bottom)}
+.rod .in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:18px}
+.rod .k{font-size:11px;opacity:.65;display:block}
+.rod .v{font-weight:700;font-size:15px}
+.rod .tot .v{font-size:20px;color:var(--yel)}
+.rod .esp{flex:1}
+.rod button{background:var(--red);border:0;color:#fff;font-weight:700;border-radius:10px;padding:12px 20px;font-size:15px}
+.rod button:disabled{opacity:.45;cursor:not-allowed}
+/* modais */
+.mod{position:fixed;inset:0;background:rgba(10,12,18,.6);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.mod.on{display:flex}
+.box{background:#fff;border-radius:16px;max-width:980px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.box .hd{position:sticky;top:0;background:#fff;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:2}
+.box .hd b{flex:1;font-size:16px}
+.fx{border:0;background:var(--bg);border-radius:8px;width:34px;height:34px;font-size:18px}
+.box .bd{padding:16px 18px}
+.pgimg{width:100%;display:block}
+table.rev{width:100%;border-collapse:collapse;font-size:13px}
+table.rev th{text-align:left;font-size:11.5px;color:var(--mut);border-bottom:1px solid var(--line);padding:6px}
+table.rev td{border-bottom:1px solid #f2f2f4;padding:6px;vertical-align:middle}
+table.rev td.n,table.rev th.n{text-align:right;white-space:nowrap}
+table.rev img{width:40px;height:40px;object-fit:contain}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:16px 0}
+.form label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.form input,.form textarea,.form select{width:100%;padding:9px 10px;border:1px solid #d6d8de;border-radius:9px;font:inherit}
+.form .full{grid-column:1/-1}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.acoes button{border:0;border-radius:10px;padding:12px 16px;font-weight:700}
+.b-wa{background:#22c55e;color:#fff}.b-pdf{background:var(--red);color:#fff}.b-xls{background:#0f766e;color:#fff}.b-lim{background:#fff;border:1px solid #d6d8de!important;color:var(--ink)}
+.resumo{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.resumo div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.resumo b{display:block;font-size:16px}
+.resumo .t b{color:var(--red);font-size:20px}
+.cond{font-size:12px;color:var(--mut);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.atual{max-width:1320px;margin:0 auto;padding:0 16px 20px;color:var(--mut);font-size:11.5px;text-align:center}
+@media (max-width:760px){
+  .hero .in{grid-template-columns:1fr 1fr}
+  .ttl span{display:none}
+  .logos img{height:30px}
+  .prazo{font-size:11px;padding:6px 10px}
+  .grade{grid-template-columns:repeat(2,1fr);gap:10px;padding:0 10px}
+  .preco{font-size:17px}
+  .qtd button{width:34px;height:34px}
+  .qtd input{width:54px;height:34px}
+  .qtd .sub{display:none}
+  .rod .in{gap:12px}
+  .busca{flex:1 1 100%}
+  select.ord,.tg{flex:1 1 0;padding:8px;font-size:13px}
+  .bar .in{padding:8px 10px;gap:6px}
+  .rod .hm{display:none}
+  .rod button{padding:11px 14px;font-size:14px}
+}
+@media (max-width:380px){.grade{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- site-ocie-v1 -->
+<div class="top"><div class="in">
+  <div class="logos">
+    <img src="logo-unitoys.png" alt="Unitoys" onerror="this.outerHTML='<span class=utx>UNITOYS</span>'">
+    <span class="x">×</span>
+    <img src="logo-ocie.png" alt="OCIE">
+  </div>
+  <div class="ttl"><b>Importação Dedicada</b><span>Direto da fábrica OCIE · preço nacionalizado em R$</span></div>
+  <div class="prazo" id="prazoTopo">🚢 Chegada em 4 a 5 meses</div>
+</div></div>
+
+<div class="hero"><div class="in">
+  <div class="passo"><i>1</i><div><b>Escolha os itens</b><span>Cada item tem uma quantidade mínima da fábrica</span></div></div>
+  <div class="passo"><i>2</i><div><b>Envie o pedido</b><span>Pelo WhatsApp, com PDF ou Excel</span></div></div>
+  <div class="passo"><i>3</i><div><b>Unitoys fecha na China</b><span>Juntamos os pedidos e compramos FOB</span></div></div>
+  <div class="passo"><i>4</i><div><b>Recebe nacionalizado</b><span id="prazoPasso">Em 4 a 5 meses, podendo variar</span></div></div>
+</div></div>
+
+<div class="aviso"><div id="aviso">Carregando…</div></div>
+
+<div class="bar"><div class="in">
+  <div class="busca">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Buscar por código ou nome" oninput="filtrar()">
+  </div>
+  <select class="ord" id="ord" onchange="filtrar()">
+    <option value="">Ordem do catálogo</option>
+    <option value="pmenor">Menor preço</option>
+    <option value="pmaior">Maior preço</option>
+    <option value="cod">Código</option>
+  </select>
+  <button class="tg" id="tgSel" onclick="soSel=!soSel;filtrar()">Somente selecionados <span class="n" id="nSel">0</span></button>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+
+<div class="grade" id="grade"></div>
+<div class="mais-itens" id="maisItens"></div>
+<div class="atual" id="atual"></div>
+
+<div class="rod"><div class="in">
+  <div><span class="k">Itens</span><span class="v" id="rItens">0</span></div>
+  <div><span class="k">Peças</span><span class="v" id="rPecas">0</span></div>
+  <div class="hm"><span class="k">Volume</span><span class="v" id="rCbm">0 m³</span></div>
+  <div class="tot"><span class="k">Total estimado</span><span class="v" id="rTot">R$ 0,00</span></div>
+  <div class="esp"></div>
+  <button id="btnRev" onclick="abrirRevisao()" disabled>Revisar pedido →</button>
+</div></div>
+
+<div class="mod" id="mPag" onclick="if(event.target===this)fechar('mPag')"><div class="box">
+  <div class="hd"><b id="mPagT">Catálogo</b><button class="fx" onclick="fechar('mPag')">✕</button></div>
+  <img id="mPagI" class="pgimg" alt="">
+</div></div>
+
+<div class="mod" id="mRev" onclick="if(event.target===this)fechar('mRev')"><div class="box">
+  <div class="hd"><b>Seu pedido de importação</b><button class="fx" onclick="fechar('mRev')">✕</button></div>
+  <div class="bd">
+    <div class="resumo" id="revResumo"></div>
+    <div style="overflow:auto"><table class="rev"><thead><tr><th></th><th>Código</th><th>Produto</th><th class="n">Qtd</th><th class="n">R$/pç</th><th class="n">Subtotal</th><th></th></tr></thead><tbody id="revTb"></tbody></table></div>
+    <div class="form">
+      <div><label>Razão social / loja *</label><input id="c_nome" oninput="salvarCli()"></div>
+      <div><label>CNPJ *</label><input id="c_cnpj" inputmode="numeric" oninput="salvarCli()"></div>
+      <div><label>Cidade / UF *</label><input id="c_cidade" oninput="salvarCli()"></div>
+      <div><label>Comprador *</label><input id="c_contato" oninput="salvarCli()"></div>
+      <div><label>WhatsApp *</label><input id="c_fone" inputmode="tel" oninput="salvarCli()"></div>
+      <div><label>E-mail</label><input id="c_email" type="email" oninput="salvarCli()"></div>
+      <div><label>Representante</label><input id="c_rep" oninput="salvarCli()"></div>
+      <div><label>Tipo de cliente</label><select id="c_tipo" onchange="salvarCli()"><option>Loja física</option><option>E-commerce</option><option>Loja física + e-commerce</option></select></div>
+      <div class="full"><label>Observações</label><textarea id="c_obs" rows="2" oninput="salvarCli()"></textarea></div>
+    </div>
+    <div class="acoes">
+      <button class="b-wa" onclick="enviarWhats()">Enviar pelo WhatsApp</button>
+      <button class="b-pdf" onclick="baixarPDF()">Baixar PDF</button>
+      <button class="b-xls" onclick="baixarExcel()">Baixar Excel</button>
+      <button class="b-lim" onclick="limpar()">Limpar pedido</button>
+    </div>
+    <div class="cond" id="revCond"></div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DADOS_EMBUTIDOS = {"versao":1,"atualizado":"exemplo","exemplo":true,"config":{"dolar":5.4,"prazo_texto":"4 a 5 meses","whatsapp":"","condicoes":"Preço estimado com o dólar de referência. O valor final acompanha a variação cambial até o fechamento do câmbio. Prazo de chegada estimado, podendo variar."},"itens":[{"codigo":"8070747","descricao":"Carro elétrico Mercedes GLE Coupé 24V","categoria":"Carro elétrico","obs":"Licenciado Mercedes-Benz","preco":1857.98,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.252,"foto":"fotos/8070747.jpg","pagina":3},{"codigo":"8130053","descricao":"Carro elétrico Mercedes AMG GT3 12V 2 lugares","categoria":"Carro elétrico","obs":"","preco":1608.52,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.442,"foto":"fotos/8130053.jpg","pagina":3},{"codigo":"8350092","descricao":"Carro elétrico Mercedes AMG GT3 Evo 12V","categoria":"Carro elétrico","obs":"","preco":1415.45,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.293,"foto":"fotos/8350092.jpg","pagina":5},{"codigo":"8690014","descricao":"Carro elétrico Mercedes AMG GLC 63S Coupé 12V","categoria":"Carro elétrico","obs":"","preco":1299.64,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.273,"foto":"fotos/8690014.jpg","pagina":5},{"codigo":"118","descricao":"Carro elétrico Audi R8 Coupé GT 12V","categoria":"Carro elétrico","obs":"","preco":1301.15,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.23,"foto":"fotos/118.jpg","pagina":10},{"codigo":"OC11876","descricao":"Carro elétrico Audi R8 Spyder 12V","categoria":"Carro elétrico","obs":"","preco":1162.07,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.236,"foto":"fotos/OC11876.jpg","pagina":10},{"codigo":"2270017","descricao":"UTV elétrico 6V 2 motores","categoria":"UTV","obs":"","preco":725.17,"moq":50,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.127,"foto":"fotos/2270017.jpg","pagina":150},{"codigo":"2390018","descricao":"UTV elétrico 12V 4 motores","categoria":"UTV","obs":"","preco":1521.19,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.464,"foto":"fotos/2390018.jpg","pagina":150},{"codigo":"2260025","descricao":"UTV elétrico off-road 12V com rodas iluminadas","categoria":"UTV","obs":"","preco":1376.01,"moq":30,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.461,"foto":"fotos/2260025.jpg","pagina":150},{"codigo":"7310065","descricao":"Patins ajustável P/M/G","categoria":"Patins","obs":"Tamanhos P, M e G","preco":107.83,"moq":200,"multiplo":8,"pcs_caixa":8,"cbm_unit":0.01125,"foto":"fotos/7310065.jpg","pagina":300},{"codigo":"7310064","descricao":"Patins quad ajustável infantil","categoria":"Patins","obs":"","preco":98.63,"moq":200,"multiplo":8,"pcs_caixa":8,"cbm_unit":0.01125,"foto":"fotos/7310064.jpg","pagina":300},{"codigo":"9010151","descricao":"Patinete 3 rodas licenciado Maserati","categoria":"Patinete","obs":"","preco":167.76,"moq":100,"multiplo":4,"pcs_caixa":4,"cbm_unit":0.02875,"foto":"fotos/9010151.jpg","pagina":50},{"codigo":"8210350","descricao":"Carrinho bate-bate elétrico Angry Birds","categoria":"Bate-bate","obs":"","preco":591.84,"moq":50,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.149,"foto":"fotos/8210350.jpg","pagina":50},{"codigo":"9010156","descricao":"Carrinho de passeio Porsche Cayenne com empurrador","categoria":"Carrinho de passeio","obs":"","preco":497.05,"moq":50,"multiplo":1,"pcs_caixa":1,"cbm_unit":0.16,"foto":"fotos/9010156.jpg","pagina":50}]};
+
+var D = null, CFG = {}, ITENS = [], MAPA = {}, CARR = {}, CAT = '', soSel = false, LIM = 60, LISTA = [];
+
+function carregar() {
+  fetch('ocie-dados.json?v=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(iniciar).catch(function () { iniciar(DADOS_EMBUTIDOS); });
+}
+function iniciar(d) {
+  D = d; CFG = d.config || {}; ITENS = d.itens || [];
+  ITENS.forEach(function (it, i) { it._i = i; it._min = minimo(it); MAPA[it.codigo] = it; });
+  try { CARR = JSON.parse(localStorage.getItem('ocieCarrinho') || '{}') || {}; } catch (e) { CARR = {}; }
+  for (var c in CARR) { if (!MAPA[c]) delete CARR[c]; else CARR[c] = ajustar(MAPA[c], CARR[c]); }
+  var prazo = CFG.prazo_texto || '4 a 5 meses';
+  document.getElementById('prazoTopo').textContent = '🚢 Chegada em ' + prazo;
+  document.getElementById('prazoPasso').textContent = 'Em ' + prazo + ', podendo variar';
+  var av = document.getElementById('aviso');
+  if (d.exemplo) { av.className = 'exemplo'; av.textContent = 'ATENÇÃO: lista de EXEMPLO com preços inventados. Não use para vender.'; }
+  else av.textContent = (CFG.condicoes || '') + (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '');
+  document.getElementById('atual').textContent = 'Lista atualizada em ' + (d.atualizado || '—') + ' · ' + ITENS.length + ' produtos';
+  var u = new URLSearchParams(location.search);
+  if (u.get('rep')) { try { var cl = JSON.parse(localStorage.getItem('ocieCliente') || '{}'); cl.c_rep = u.get('rep'); localStorage.setItem('ocieCliente', JSON.stringify(cl)); } catch (e) {} }
+  montarChips(); filtrar(); totais();
+}
+
+function minimo(it) { var m = Math.max(1, it.multiplo || 1); return Math.ceil((it.moq || 1) / m) * m; }
+function ajustar(it, q) {
+  q = Math.floor(+q || 0);
+  if (q <= 0) return 0;
+  var m = Math.max(1, it.multiplo || 1);
+  q = Math.max(q, it._min);
+  return Math.ceil(q / m) * m;
+}
+function brl(v) { return (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function int(v) { return (+v || 0).toLocaleString('pt-BR'); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function toast(t) { var e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2600); }
+
+function montarChips() {
+  var cont = {};
+  ITENS.forEach(function (it) { cont[it.categoria] = (cont[it.categoria] || 0) + 1; });
+  var h = '<button class="chip' + (CAT ? '' : ' on') + '" onclick="CAT=\'\';montarChips();filtrar()">Todos <small>' + ITENS.length + '</small></button>';
+  Object.keys(cont).sort().forEach(function (c) {
+    h += '<button class="chip' + (CAT === c ? ' on' : '') + '" onclick="CAT=' + esc(JSON.stringify(c)) + ';montarChips();filtrar()">' + esc(c) + ' <small>' + cont[c] + '</small></button>';
+  });
+  document.getElementById('chips').innerHTML = h;
+}
+
+function filtrar() {
+  var q = norm(document.getElementById('q').value).trim(), o = document.getElementById('ord').value;
+  document.getElementById('tgSel').classList.toggle('on', soSel);
+  LISTA = ITENS.filter(function (it) {
+    if (CAT && it.categoria !== CAT) return false;
+    if (soSel && !CARR[it.codigo]) return false;
+    if (q && norm(it.codigo + ' ' + it.descricao + ' ' + it.categoria).indexOf(q) < 0) return false;
+    return true;
+  });
+  if (o === 'pmenor') LISTA.sort(function (a, b) { return a.preco - b.preco; });
+  else if (o === 'pmaior') LISTA.sort(function (a, b) { return b.preco - a.preco; });
+  else if (o === 'cod') LISTA.sort(function (a, b) { return a.codigo.localeCompare(b.codigo, 'pt', { numeric: true }); });
+  LIM = 60; desenhar();
+}
+function desenhar() {
+  var h = '';
+  LISTA.slice(0, LIM).forEach(function (it) { h += cartao(it); });
+  if (!LISTA.length) h = '<div class="vazio">' + (soSel ? 'Nenhum item selecionado ainda.' : 'Nenhum produto encontrado.') + '</div>';
+  document.getElementById('grade').innerHTML = h;
+  document.getElementById('maisItens').innerHTML = LISTA.length > LIM ?
+    '<button onclick="LIM+=60;desenhar()">Mostrar mais produtos (' + (LISTA.length - LIM) + ' restantes)</button>' : '';
+}
+function cartao(it) {
+  var q = CARR[it.codigo] || 0, c = esc(it.codigo);
+  var cx = it.pcs_caixa > 1 ? 'Caixa c/ ' + it.pcs_caixa + ' pç' : 'Caixa individual';
+  return '<div class="card' + (q ? ' sel' : '') + '" id="k_' + c + '">' +
+    '<div class="foto" onclick="verPagina(\'' + c + '\')">' +
+      (it.foto ? '<img loading="lazy" src="' + esc(it.foto) + '" alt="' + esc(it.descricao) + '" onerror="this.outerHTML=\'<span class=sf>sem foto</span>\'">' : '<span class="sf">sem foto</span>') +
+      (it.pagina ? '<span class="pg">ver no catálogo</span>' : '') + '</div>' +
+    '<div class="corpo">' +
+      '<div class="cod">CÓD. ' + c + '</div>' +
+      '<div class="nome">' + esc(it.descricao || 'Produto ' + it.codigo) + '</div>' +
+      (it.obs ? '<div class="obs">' + esc(it.obs) + '</div>' : '') +
+      '<div class="preco">R$ ' + brl(it.preco) + ' <small>/ peça</small></div>' +
+      '<div class="regra"><span class="m">Mín. ' + int(it._min) + ' pç</span><span>' + cx + '</span></div>' +
+      '<div class="qtd">' +
+        '<button onclick="passo(\'' + c + '\',-1)" aria-label="menos">−</button>' +
+        '<input id="q_' + c + '" inputmode="numeric" value="' + (q || '') + '" placeholder="0" onchange="digitou(\'' + c + '\',this.value)" onfocus="this.select()">' +
+        '<button class="mais" onclick="passo(\'' + c + '\',1)" aria-label="mais">+</button>' +
+        '<div class="sub" id="s_' + c + '">' + (q ? 'Subtotal<b>R$ ' + brl(q * it.preco) + '</b>' : '') + '</div>' +
+      '</div></div></div>';
+}
+function passo(cod, d) {
+  var it = MAPA[cod], q = CARR[cod] || 0, m = Math.max(1, it.multiplo || 1);
+  if (d > 0) q = q ? q + m : it._min;
+  else { q = q - m; if (q < it._min) q = 0; }
+  definir(cod, q);
+}
+function digitou(cod, v) {
+  var it = MAPA[cod], bruto = Math.floor(+String(v).replace(/\D/g, '') || 0), q = ajustar(it, bruto);
+  if (bruto && q !== bruto) toast(bruto < it._min ? 'Mínimo da fábrica para este item: ' + int(it._min) + ' peças' : 'Vendido em caixas de ' + it.multiplo + ' peças: ajustado para ' + int(q));
+  definir(cod, q);
+}
+function definir(cod, q) {
+  var it = MAPA[cod];
+  if (q) CARR[cod] = q; else delete CARR[cod];
+  try { localStorage.setItem('ocieCarrinho', JSON.stringify(CARR)); } catch (e) {}
+  var k = document.getElementById('k_' + cod);
+  if (k) {
+    k.classList.toggle('sel', !!q);
+    document.getElementById('q_' + cod).value = q || '';
+    document.getElementById('s_' + cod).innerHTML = q ? 'Subtotal<b>R$ ' + brl(q * it.preco) + '</b>' : '';
+  }
+  totais();
+  if (document.getElementById('mRev').classList.contains('on')) montarRevisao();
+}
+function linhas() {
+  return ITENS.filter(function (it) { return CARR[it.codigo]; }).map(function (it) {
+    var q = CARR[it.codigo]; return { it: it, q: q, sub: q * it.preco, cbm: q * (it.cbm_unit || 0) };
+  });
+}
+function totais() {
+  var L = linhas(), p = 0, t = 0, v = 0;
+  L.forEach(function (l) { p += l.q; t += l.sub; v += l.cbm; });
+  document.getElementById('rItens').textContent = L.length;
+  document.getElementById('rPecas').textContent = int(p);
+  document.getElementById('rCbm').textContent = v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' m³';
+  document.getElementById('rTot').textContent = 'R$ ' + brl(t);
+  document.getElementById('nSel').textContent = L.length;
+  document.getElementById('btnRev').disabled = !L.length;
+  return { itens: L.length, pecas: p, total: t, cbm: v, L: L };
+}
+
+function verPagina(cod) {
+  var it = MAPA[cod];
+  if (!it.pagina) return;
+  document.getElementById('mPagT').textContent = 'Cód. ' + cod + ' · página ' + it.pagina + ' do catálogo OCIE';
+  document.getElementById('mPagI').src = 'catalogo/p' + it.pagina + '.jpg';
+  document.getElementById('mPag').classList.add('on');
+}
+function fechar(id) { document.getElementById(id).classList.remove('on'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fechar('mPag'); fechar('mRev'); } });
+
+// ---------- revisão e envio ----------
+var CAMPOS_CLI = ['c_nome', 'c_cnpj', 'c_cidade', 'c_contato', 'c_fone', 'c_email', 'c_rep', 'c_tipo', 'c_obs'];
+function salvarCli() {
+  var o = {}; CAMPOS_CLI.forEach(function (k) { o[k] = document.getElementById(k).value; });
+  try { localStorage.setItem('ocieCliente', JSON.stringify(o)); } catch (e) {}
+}
+function cliente() { var o = {}; CAMPOS_CLI.forEach(function (k) { o[k] = document.getElementById(k).value.trim(); }); return o; }
+function abrirRevisao() {
+  try { var o = JSON.parse(localStorage.getItem('ocieCliente') || '{}'); CAMPOS_CLI.forEach(function (k) { if (o[k]) document.getElementById(k).value = o[k]; }); } catch (e) {}
+  montarRevisao();
+  document.getElementById('mRev').classList.add('on');
+}
+function montarRevisao() {
+  var T = totais(), h = '';
+  T.L.forEach(function (l) {
+    var c = esc(l.it.codigo);
+    h += '<tr><td>' + (l.it.foto ? '<img src="' + esc(l.it.foto) + '">' : '') + '</td><td><b>' + c + '</b></td><td>' + esc(l.it.descricao) + '</td>' +
+      '<td class="n"><input style="width:72px;padding:5px;border:1px solid #d6d8de;border-radius:7px;text-align:center;font:inherit" value="' + l.q + '" onchange="digitou(\'' + c + '\',this.value)"></td>' +
+      '<td class="n">' + brl(l.it.preco) + '</td><td class="n"><b>' + brl(l.sub) + '</b></td>' +
+      '<td><button class="fx" title="remover" onclick="definir(\'' + c + '\',0)">✕</button></td></tr>';
+  });
+  document.getElementById('revTb').innerHTML = h || '<tr><td colspan="7" style="padding:20px;text-align:center;color:#888">Pedido vazio</td></tr>';
+  document.getElementById('revResumo').innerHTML = '<div><span>Itens</span><b>' + T.itens + '</b></div><div><span>Peças</span><b>' + int(T.pecas) + '</b></div>' +
+    '<div><span>Volume</span><b>' + T.cbm.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' m³</b></div>' +
+    '<div class="t"><span>Total estimado</span><b>R$ ' + brl(T.total) + '</b></div>';
+  document.getElementById('revCond').innerHTML = '<b>Importação dedicada · chegada em ' + esc(CFG.prazo_texto || '4 a 5 meses') + '.</b> ' + esc(CFG.condicoes || '') +
+    (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '') + ' Este pedido é uma solicitação: a Unitoys confirma a compra com a fábrica.';
+}
+function validar() {
+  var c = cliente(), falta = [];
+  if (!c.c_nome) falta.push('razão social'); if (!c.c_cnpj) falta.push('CNPJ'); if (!c.c_cidade) falta.push('cidade');
+  if (!c.c_contato) falta.push('comprador'); if (!c.c_fone) falta.push('WhatsApp');
+  if (falta.length) { toast('Preencha: ' + falta.join(', ')); return null; }
+  if (!linhas().length) { toast('O pedido está vazio'); return null; }
+  return c;
+}
+function numPedido() {
+  var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+  return 'OCIE-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+function enviarWhats() {
+  var c = validar(); if (!c) return;
+  var T = totais(), n = numPedido();
+  var t = '*PEDIDO IMPORTAÇÃO DEDICADA OCIE*\n' + n + '\n\n' +
+    '*Cliente:* ' + c.c_nome + '\n*CNPJ:* ' + c.c_cnpj + '\n*Cidade:* ' + c.c_cidade + '\n*Comprador:* ' + c.c_contato + ' · ' + c.c_fone +
+    (c.c_email ? '\n*E-mail:* ' + c.c_email : '') + (c.c_rep ? '\n*Representante:* ' + c.c_rep : '') + '\n*Tipo:* ' + c.c_tipo + '\n\n';
+  T.L.forEach(function (l) { t += '• ' + l.it.codigo + ' – ' + (l.it.descricao || '') + '\n   ' + int(l.q) + ' pç × R$ ' + brl(l.it.preco) + ' = R$ ' + brl(l.sub) + '\n'; });
+  t += '\n*Itens:* ' + T.itens + ' · *Peças:* ' + int(T.pecas) + ' · *Volume:* ' + T.cbm.toFixed(2).replace('.', ',') + ' m³\n*TOTAL ESTIMADO: R$ ' + brl(T.total) + '*\n' +
+    (CFG.dolar ? 'Dólar ref.: R$ ' + brl(CFG.dolar) + '\n' : '') + 'Chegada estimada: ' + (CFG.prazo_texto || '4 a 5 meses') + (c.c_obs ? '\n\n*Obs.:* ' + c.c_obs : '');
+  var num = String(CFG.whatsapp || '').replace(/\D/g, '');
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(t), '_blank');
+}
+function baixarPDF() {
+  var c = validar(); if (!c) return;
+  if (!window.jspdf) { toast('Carregando o gerador de PDF, tente de novo em instantes'); return; }
+  var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), T = totais(), n = numPedido();
+  doc.setFillColor(227, 6, 19); doc.rect(0, 0, 210, 22, 'F');
+  doc.setTextColor(255); doc.setFontSize(15); doc.setFont('helvetica', 'bold');
+  doc.text('Pedido de Importação Dedicada · OCIE × Unitoys', 12, 13);
+  doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text(n + '   ·   ' + new Date().toLocaleString('pt-BR'), 12, 18.5);
+  doc.setTextColor(20); doc.setFontSize(10);
+  var y = 30;
+  [['Cliente', c.c_nome], ['CNPJ', c.c_cnpj], ['Cidade/UF', c.c_cidade], ['Comprador', c.c_contato + ' · ' + c.c_fone + (c.c_email ? ' · ' + c.c_email : '')],
+   ['Representante', c.c_rep || '—'], ['Tipo', c.c_tipo]].forEach(function (r) {
+    doc.setFont('helvetica', 'bold'); doc.text(r[0] + ':', 12, y); doc.setFont('helvetica', 'normal'); doc.text(String(r[1]), 42, y); y += 5.5;
+  });
+  doc.autoTable({
+    startY: y + 2, head: [['Código', 'Produto', 'Qtd (pç)', 'R$/pç', 'Subtotal R$']],
+    body: T.L.map(function (l) { return [l.it.codigo, l.it.descricao || '', int(l.q), brl(l.it.preco), brl(l.sub)]; }),
+    foot: [['', 'TOTAL ESTIMADO  ·  ' + T.itens + ' itens  ·  ' + T.cbm.toFixed(2).replace('.', ',') + ' m³', int(T.pecas), '', brl(T.total)]],
+    styles: { fontSize: 9, cellPadding: 2 }, headStyles: { fillColor: [21, 25, 34] }, footStyles: { fillColor: [255, 212, 0], textColor: 20, fontStyle: 'bold' },
+    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+  });
+  var fy = doc.lastAutoTable.finalY + 8;
+  var nota = 'Importação dedicada FOB China · chegada estimada em ' + (CFG.prazo_texto || '4 a 5 meses') + '. ' + (CFG.condicoes || '') +
+    (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '') + (c.c_obs ? '\nObservações: ' + c.c_obs : '');
+  doc.setFontSize(8.5); doc.setTextColor(90); doc.text(doc.splitTextToSize(nota, 186), 12, fy);
+  doc.save('Pedido ' + n + ' ' + c.c_nome.replace(/[^\w\s-]/g, '').slice(0, 40) + '.pdf');
+}
+function baixarExcel() {
+  var c = validar(); if (!c) return;
+  if (!window.XLSX) { toast('Carregando o gerador de Excel, tente de novo em instantes'); return; }
+  var T = totais(), n = numPedido();
+  var aoa = [['Pedido de Importação Dedicada OCIE × Unitoys', '', '', '', ''], ['Pedido', n], ['Cliente', c.c_nome], ['CNPJ', c.c_cnpj], ['Cidade/UF', c.c_cidade],
+    ['Comprador', c.c_contato], ['WhatsApp', c.c_fone], ['E-mail', c.c_email], ['Representante', c.c_rep], ['Tipo', c.c_tipo], ['Observações', c.c_obs], [],
+    ['Código', 'Produto', 'Qtd (pç)', 'R$/pç', 'Subtotal R$']];
+  T.L.forEach(function (l) { aoa.push([l.it.codigo, l.it.descricao, l.q, l.it.preco, +l.sub.toFixed(2)]); });
+  aoa.push(['', 'TOTAL ESTIMADO', T.pecas, '', +T.total.toFixed(2)]);
+  aoa.push([]); aoa.push(['Chegada estimada', CFG.prazo_texto || '4 a 5 meses']); aoa.push(['Dólar de referência', CFG.dolar || '']);
+  var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 14 }, { wch: 46 }, { wch: 10 }, { wch: 11 }, { wch: 14 }];
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Pedido');
+  XLSX.writeFile(wb, 'Pedido ' + n + '.xlsx');
+}
+function limpar() {
+  if (!confirm('Apagar todos os itens do pedido?')) return;
+  CARR = {}; try { localStorage.setItem('ocieCarrinho', '{}'); } catch (e) {}
+  filtrar(); totais(); fechar('mRev');
+}
+carregar();
+</script>
+</body>
+</html>
