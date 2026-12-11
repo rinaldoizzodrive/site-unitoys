@@ -148,6 +148,7 @@ var PREMISSAS_PADRAO = {
   despesas_pct: 8,          // despachante, porto, armazenagem, frete até o CD — % sobre FOB em R$
   markup_pct: 30,           // margem Unitoys sobre o custo nacionalizado
   prazo_texto: '4 a 5 meses',
+  entrada_pct: 30,          // entrada exigida para iniciar a produção na China
   whatsapp: '',             // número que recebe os pedidos, só dígitos com DDI (ex.: 5547999999999)
   condicoes: 'Preço estimado com o dólar de referência. O valor final acompanha a variação cambial até o fechamento do câmbio. Prazo de chegada estimado, podendo variar.'
 };
@@ -218,6 +219,7 @@ var CAMPOS = [
   ['icms_pct', 'ICMS efetivo na importação (%)', 0.1],
   ['despesas_pct', 'Despesas de nacionalização e frete até o CD (% do FOB)', 0.5],
   ['markup_pct', 'Margem Unitoys sobre o custo (%)', 1],
+  ['entrada_pct', 'Entrada para iniciar a produção (%)', 1],
   ['prazo_texto', 'Prazo de chegada (texto)', null]
 ];
 var ALIAS = {
@@ -260,7 +262,7 @@ function iniciar() {
     try { salvo = JSON.parse(localStorage.getItem('ociePremissas') || 'null'); if (salvo) for (var k in salvo) P[k] = salvo[k]; } catch (e) {}
     if (d) {
       var cfg = d.config || {};
-      ['prazo_texto', 'whatsapp', 'condicoes'].forEach(function (k) { if (cfg[k] !== undefined && !(salvo && salvo[k])) P[k] = cfg[k]; });
+      ['prazo_texto', 'entrada_pct', 'whatsapp', 'condicoes'].forEach(function (k) { if (cfg[k] !== undefined && !(salvo && salvo[k])) P[k] = cfg[k]; });
       var nc = 0; (d.itens || []).forEach(function (i) { nc += (i.cores || []).length; });
       document.getElementById('resumoArq').textContent = 'Catálogo: ' + Object.keys(CAT).length + ' itens. Hoje o site tem preço em ' + (d.itens || []).length +
         ' itens / ' + nc + ' cores (publicado em ' + (d.atualizado || '?') + '). Envie a planilha para recalcular.';
@@ -397,7 +399,7 @@ function desenhar() {
     var mesmo = ant === l.codigo; ant = l.codigo;
     h += '<tr class="' + (l.ativo ? '' : 'off') + (mesmo ? ' cont' : '') + '">' +
       '<td class="th">' + (mesmo ? '' : (cat ? '<img loading="lazy" src="' + cat.f + '">' : '<div class="nf">sem foto</div>')) + '</td>' +
-      '<td>' + (mesmo ? '' : '<b>' + esc(l.codigo) + '</b>' + (cat ? '<br><span class="hint">pág. ' + cat.p + '</span>' : '')) + '</td>' +
+      '<td>' + (mesmo ? '' : '<b>' + esc(l.codigo) + '</b>') + '</td>' +
       '<td><span class="cor">' + esc(l.cor || 'cor única') + '</span><br><span class="hint">' + esc(l.cod_cor) + '</span></td>' +
       '<td>' + (mesmo ? '' : esc(nomeItem(l))) + '</td>' +
       '<td class="n">' + brl(l.fob_usd) + '</td><td class="n">' + (l.moq || '—') + '</td><td class="n">' + (l.pcs_caixa || '—') + '</td>' +
@@ -447,7 +449,7 @@ function gerarDados() {
     it.cores.push({ cod: l.cod_cor, cor: l.cor, preco: c.preco, moq: l.moq, multiplo: pcs, cbm_unit: +c.cbm_unit.toFixed(5) });
   });
   // só o que o lojista pode ver: nada de FOB, custo ou margem
-  var config = { dolar: P.dolar, prazo_texto: P.prazo_texto, whatsapp: P.whatsapp, condicoes: P.condicoes };
+  var config = { dolar: P.dolar, prazo_texto: P.prazo_texto, entrada_pct: P.entrada_pct, whatsapp: P.whatsapp, condicoes: P.condicoes };
   return { versao: 2, atualizado: hoje(), exemplo: false, config: config, itens: ordem.map(function (k) { return por[k]; }) };
 }
 function baixar(nome, conteudo, tipo) {
@@ -477,16 +479,16 @@ function baixarConferencia() {
 }
 // planilha pronta com todos os itens do catálogo, para a OCIE / Unitoys preencher preço e cores
 function baixarModeloCompleto() {
-  var cab = ['CODIGO', 'COD_COR', 'COR', 'DESCRICAO', 'CATEGORIA', 'FOB_USD', 'MOQ', 'PCS_CAIXA', 'CBM_CAIXA', 'II_%', 'IPI_%', 'MARKUP_%', 'NCM', 'ATIVO', 'OBS', 'PAGINA_CATALOGO', 'ESPEC_CATALOGO'];
+  var cab = ['CODIGO', 'COD_COR', 'COR', 'DESCRICAO', 'CATEGORIA', 'FOB_USD', 'MOQ', 'PCS_CAIXA', 'CBM_CAIXA', 'II_%', 'IPI_%', 'MARKUP_%', 'NCM', 'ATIVO', 'OBS', 'ESPEC_CATALOGO'];
   var aoa = [cab];
   Object.keys(CAT).forEach(function (k) {
     var c = CAT[k];
     var esp = [c.b ? 'Bateria ' + c.b : '', c.m ? 'Motor ' + c.m : '', c.d ? 'Caixa ' + c.d + ' cm' : ''].filter(Boolean).join(' · ');
-    aoa.push([k, '', '', c.n || '', c.s || '', '', '', c.k || '', c.c || '', '', '', '', '', 'S', '', c.p, esp]);
+    aoa.push([k, '', '', c.n || '', c.s || '', '', '', c.k || '', c.c || '', '', '', '', '', 'S', '', esp]);
   });
   var ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 26 }, { wch: 22 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 6 }, { wch: 9 }, { wch: 11 }, { wch: 6 }, { wch: 16 }, { wch: 9 }, { wch: 40 }];
-  ws['!autofilter'] = { ref: 'A1:Q' + aoa.length };
+  ws['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 26 }, { wch: 22 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 6 }, { wch: 9 }, { wch: 11 }, { wch: 6 }, { wch: 16 }, { wch: 40 }];
+  ws['!autofilter'] = { ref: 'A1:P' + aoa.length };
   var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Itens');
   var aj = [['Como preencher'], [''],
     ['Uma linha por COR. Se o item tem 3 cores, copie a linha 3 vezes e preencha COD_COR e COR em cada uma.'],
@@ -494,7 +496,7 @@ function baixarModeloCompleto() {
     ['FOB_USD = preço por peça em dólar. MOQ = mínimo da fábrica POR COR.'],
     ['PCS_CAIXA e CBM_CAIXA já vieram do catálogo quando foi possível ler: confira.'],
     ['Linhas sem FOB_USD continuam no site como "sob consulta".'],
-    ['PAGINA_CATALOGO e ESPEC_CATALOGO são só para consulta: o painel ignora.']];
+    ['ESPEC_CATALOGO é só para consulta: o painel ignora.']];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aj), 'Como preencher');
   XLSX.writeFile(wb, 'Planilha OCIE - todos os itens do catalogo.xlsx');
 }

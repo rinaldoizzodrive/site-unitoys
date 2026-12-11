@@ -6,8 +6,8 @@
 <title>Importação Dedicada OCIE · Unitoys</title>
 <meta name="description" content="Compre direto da fábrica OCIE com a Unitoys: importação dedicada FOB China, chegada em 4 a 5 meses.">
 <meta property="og:title" content="Importação Dedicada OCIE · Unitoys">
-<meta property="og:description" content="Carros elétricos, UTVs, motos, patinetes e mais, direto da fábrica. Pedido mínimo por cor.">
-<meta property="og:image" content="catalogo/p1.jpg">
+<meta property="og:description" content="Carros elétricos, UTVs, motos, patinetes e mais, direto da fábrica, com a Unitoys. Pedido mínimo por cor.">
+<meta property="og:image" content="logo-unitoys.png">
 <link rel="icon" href="logo-ocie.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -100,7 +100,15 @@ select.ord{padding:10px;border:1px solid #d6d8de;border-radius:10px;font:inherit
 .box .hd b{flex:1;font-size:16px}
 .fx{border:0;background:var(--bg);border-radius:8px;width:34px;height:34px;font-size:18px}
 .box .bd{padding:16px 18px}
-.pgimg{width:100%;display:block}
+.zoom{background:#fff;display:flex;align-items:center;justify-content:center;padding:10px;border-bottom:1px solid var(--line)}
+.zoom img{max-width:100%;max-height:58vh;object-fit:contain}
+.zd .cod{font-size:12.5px}
+.zd .nome{font-size:19px;margin:4px 0 6px}
+.zd .spec{font-size:13px;margin-bottom:8px}
+.zt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.zt td{padding:6px 4px;border-bottom:1px solid #f0f0f2}
+.zt td.n{text-align:right;white-space:nowrap}
+.entrada{background:#fff1f2;border:1px solid #fecdd3;color:#7f1d1d;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-top:10px}
 table.rev{width:100%;border-collapse:collapse;font-size:13px}
 table.rev th{text-align:left;font-size:11.5px;color:var(--mut);border-bottom:1px solid var(--line);padding:6px}
 table.rev td{border-bottom:1px solid #f2f2f4;padding:6px;vertical-align:middle}
@@ -159,7 +167,7 @@ table.rev .scl{color:#8a6d00;font-weight:600}
 <div class="hero"><div class="in">
   <div class="passo"><i>1</i><div><b>Escolha itens e cores</b><span>Cada cor tem uma quantidade mínima da fábrica</span></div></div>
   <div class="passo"><i>2</i><div><b>Envie o pedido</b><span>Pelo WhatsApp, com PDF ou Excel</span></div></div>
-  <div class="passo"><i>3</i><div><b>Unitoys fecha na China</b><span>Juntamos os pedidos e compramos FOB</span></div></div>
+  <div class="passo"><i>3</i><div><b>Pague <span id="entPasso">30%</span> de entrada</b><span>A entrada libera o início da produção na China</span></div></div>
   <div class="passo"><i>4</i><div><b>Recebe nacionalizado</b><span id="prazoPasso">Em 4 a 5 meses, podendo variar</span></div></div>
 </div></div>
 
@@ -195,9 +203,10 @@ table.rev .scl{color:#8a6d00;font-weight:600}
   <button id="btnRev" onclick="abrirRevisao()" disabled>Revisar pedido →</button>
 </div></div>
 
-<div class="mod" id="mPag" onclick="if(event.target===this)fechar('mPag')"><div class="box">
-  <div class="hd"><b id="mPagT">Catálogo</b><button class="fx" onclick="fechar('mPag')">✕</button></div>
-  <img id="mPagI" class="pgimg" alt="">
+<div class="mod" id="mPag" onclick="if(event.target===this)fechar('mPag')"><div class="box" style="max-width:760px">
+  <div class="hd"><b id="mPagT">Produto</b><button class="fx" onclick="fechar('mPag')">✕</button></div>
+  <div class="zoom"><img id="mPagI" alt=""></div>
+  <div class="bd" id="mPagD"></div>
 </div></div>
 
 <div class="mod" id="mRev" onclick="if(event.target===this)fechar('mRev')"><div class="box">
@@ -248,7 +257,7 @@ function iniciar(cat, d) {
     var c = (cat.itens || {})[cod] || {}, p = precos[cod];
     var esp = [c.b ? 'Bateria ' + c.b : '', c.m ? 'Motor ' + c.m : '', c.d ? 'Caixa ' + c.d.replace(/\*/g, '×') + ' cm' : ''].filter(Boolean).join(' · ');
     var it = { n: n, codigo: cod, secao: c.s || (p && p.categoria) || 'Outros', titulo: (p && p.descricao) || c.n || '', spec: esp,
-      obs: (p && p.obs) || '', foto: c.f || '', pagina: c.p || null, pcsCat: c.k || 0, cbmCat: c.c || 0, cores: p ? p.cores : null };
+      obs: (p && p.obs) || '', foto: c.f || '', pcsCat: c.k || 0, cbmCat: c.c || 0, cores: p ? p.cores : null };
     if (!it.titulo) it.titulo = it.secao;
     if (it.cores) {
       it.cores.forEach(function (v) { v.min = Math.ceil((v.moq || 1) / Math.max(1, v.multiplo || 1)) * Math.max(1, v.multiplo || 1); registrar(v.cod, { it: it, v: v }); });
@@ -270,7 +279,9 @@ function iniciar(cat, d) {
   var comPreco = ITENS.filter(function (i) { return i.cores; }).length;
   document.getElementById('aviso').textContent = (CFG.condicoes || 'Preço estimado com o dólar de referência; o valor final acompanha o câmbio.') +
     (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '') +
-    ' Itens sem preço aparecem como "sob consulta": você pode incluir no pedido e a Unitoys retorna com preço e mínimo.';
+    ' Itens sem preço aparecem como "sob consulta": você pode incluir no pedido e a Unitoys retorna com preço e mínimo.' +
+    ' Os pedidos exigem ' + entradaPct() + '% de entrada para iniciar a produção na China.';
+  document.getElementById('entPasso').textContent = entradaPct() + '%';
   document.getElementById('atual').textContent = ITENS.length + ' produtos no catálogo · ' + comPreco + ' com preço' + (d.atualizado ? ' · preços atualizados em ' + d.atualizado : '');
   var u = new URLSearchParams(location.search);
   if (u.get('rep')) { try { var cl = JSON.parse(localStorage.getItem('ocieCliente') || '{}'); cl.c_rep = u.get('rep'); localStorage.setItem('ocieCliente', JSON.stringify(cl)); } catch (e) {} }
@@ -344,7 +355,7 @@ function cartao(it) {
   var h = '<div class="card' + (selecionado(it) ? ' sel' : '') + '" id="k' + it.n + '">' +
     '<div class="foto" onclick="verPagina(' + it.n + ')">' +
       (it.foto ? '<img loading="lazy" src="' + esc(it.foto) + '" alt="' + esc(it.titulo) + '" onerror="this.outerHTML=\'<span class=sf>sem foto</span>\'">' : '<span class="sf">sem foto</span>') +
-      (it.pagina ? '<span class="pg">ver no catálogo · p. ' + it.pagina + '</span>' : '') + '</div>' +
+      (it.foto ? '<span class="pg">🔍 ampliar</span>' : '') + '</div>' +
     '<div class="corpo">' +
       '<div class="cod"><span>CÓD. ' + esc(it.codigo) + '</span><em>' + esc(it.secao) + '</em></div>' +
       '<div class="nome">' + esc(it.titulo) + '</div>' +
@@ -442,10 +453,25 @@ function totais() {
 
 function verPagina(n) {
   var it = ITENS[n];
-  if (!it.pagina) return;
-  document.getElementById('mPagT').textContent = 'Cód. ' + it.codigo + ' · página ' + it.pagina + ' do catálogo OCIE';
-  document.getElementById('mPagI').src = 'catalogo/p' + it.pagina + '.jpg';
+  if (!it.foto) return;
+  document.getElementById('mPagT').textContent = 'Cód. ' + it.codigo;
+  document.getElementById('mPagI').src = it.foto;
+  var h = '<div class="zd"><div class="cod"><span>CÓD. ' + esc(it.codigo) + '</span><em>' + esc(it.secao) + '</em></div>' +
+    '<div class="nome">' + esc(it.titulo) + '</div>' + (it.spec ? '<div class="spec">' + esc(it.spec) + '</div>' : '') +
+    (it.obs ? '<div class="obs">' + esc(it.obs) + '</div>' : '');
+  if (it.cores) {
+    h += '<table class="zt">' + it.cores.map(function (v) {
+      return '<tr><td><b>' + esc(v.cor || 'Cor única') + '</b> <small style="color:#888">' + esc(v.cod) + '</small></td><td class="n">mín. ' + int(v.min) +
+        ' pç</td><td class="n"><b>R$ ' + brl(v.preco) + '</b> / pç</td></tr>';
+    }).join('') + '</table>';
+  } else h += '<div class="preco sc">Preço sob consulta</div><div class="spec">Inclua a quantidade e as cores desejadas no cartão do produto: a Unitoys retorna com preço e mínimo.</div>';
+  h += '<div class="entrada">' + textoEntrada() + '</div></div>';
+  document.getElementById('mPagD').innerHTML = h;
   document.getElementById('mPag').classList.add('on');
+}
+function entradaPct() { var e = +CFG.entrada_pct; return isNaN(e) || CFG.entrada_pct === undefined || CFG.entrada_pct === '' ? 30 : e; }
+function textoEntrada() {
+  return '<b>Entrada de ' + entradaPct() + '%</b> no fechamento do pedido para iniciar a produção na China. Chegada estimada em ' + esc(CFG.prazo_texto || '4 a 5 meses') + ', podendo variar.';
 }
 function fechar(id) { document.getElementById(id).classList.remove('on'); }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fechar('mPag'); fechar('mRev'); } });
@@ -476,8 +502,9 @@ function montarRevisao() {
   document.getElementById('revTb').innerHTML = h || '<tr><td colspan="8" style="padding:20px;text-align:center;color:#888">Pedido vazio</td></tr>';
   document.getElementById('revResumo').innerHTML = '<div><span>Itens</span><b>' + T.itens + '</b></div><div><span>Linhas (cores)</span><b>' + T.linhas + '</b></div><div><span>Peças</span><b>' + int(T.pecas) + '</b></div>' +
     '<div><span>Volume</span><b>' + T.cbm.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' m³</b></div>' +
-    '<div class="t"><span>Total estimado' + (T.sc ? ' (sem os itens sob consulta)' : '') + '</span><b>R$ ' + brl(T.total) + '</b></div>';
-  document.getElementById('revCond').innerHTML = '<b>Importação dedicada · chegada em ' + esc(CFG.prazo_texto || '4 a 5 meses') + '.</b> ' + esc(CFG.condicoes || '') +
+    '<div class="t"><span>Total estimado' + (T.sc ? ' (sem os itens sob consulta)' : '') + '</span><b>R$ ' + brl(T.total) + '</b></div>' +
+    '<div><span>Entrada de ' + entradaPct() + '% para iniciar a produção</span><b>R$ ' + brl(T.total * entradaPct() / 100) + '</b></div>';
+  document.getElementById('revCond').innerHTML = textoEntrada() + '<br><b>Importação dedicada · chegada em ' + esc(CFG.prazo_texto || '4 a 5 meses') + '.</b> ' + esc(CFG.condicoes || '') +
     (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '') +
     (T.sc ? ' Os itens sob consulta recebem preço e mínimo da Unitoys antes da confirmação.' : '') + ' Este pedido é uma solicitação: a Unitoys confirma a compra com a fábrica.';
 }
@@ -505,6 +532,7 @@ function enviarWhats() {
   });
   t += '\n*Itens:* ' + T.itens + ' · *Peças:* ' + int(T.pecas) + ' · *Volume:* ' + T.cbm.toFixed(2).replace('.', ',') + ' m³\n*TOTAL ESTIMADO: R$ ' + brl(T.total) + '*' +
     (T.sc ? ' (+ ' + T.sc + ' itens sob consulta)' : '') + '\n' +
+    '*Entrada de ' + entradaPct() + '% (início da produção): R$ ' + brl(T.total * entradaPct() / 100) + '*\n' +
     (CFG.dolar ? 'Dólar ref.: R$ ' + brl(CFG.dolar) + '\n' : '') + 'Chegada estimada: ' + (CFG.prazo_texto || '4 a 5 meses') + (c.c_obs ? '\n\n*Obs.:* ' + c.c_obs : '');
   window.open('https://wa.me/' + String(CFG.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(t), '_blank');
 }
@@ -530,6 +558,9 @@ function baixarPDF() {
     columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }
   });
   var fy = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(10.5); doc.setTextColor(184, 0, 16); doc.setFont('helvetica', 'bold');
+  doc.text('Entrada de ' + entradaPct() + '% para iniciar a produção na China: R$ ' + brl(T.total * entradaPct() / 100), 12, fy); fy += 6;
+  doc.setFont('helvetica', 'normal');
   var nota = 'Importação dedicada FOB China · chegada estimada em ' + (CFG.prazo_texto || '4 a 5 meses') + '. ' + (CFG.condicoes || '') +
     (CFG.dolar ? ' Dólar de referência: R$ ' + brl(CFG.dolar) + '.' : '') + (T.sc ? ' Itens sob consulta: preço e mínimo a confirmar pela Unitoys.' : '') + (c.c_obs ? '\nObservações: ' + c.c_obs : '');
   doc.setFontSize(8.5); doc.setTextColor(90); doc.text(doc.splitTextToSize(nota, 186), 12, fy);
@@ -547,6 +578,7 @@ function baixarExcel() {
       l.v ? l.v.preco : 'sob consulta', l.v ? +l.sub.toFixed(2) : '']);
   });
   aoa.push(['', '', '', 'TOTAL ESTIMADO' + (T.sc ? ' (sem itens sob consulta)' : ''), T.pecas, '', +T.total.toFixed(2)]);
+  aoa.push(['', '', '', 'ENTRADA DE ' + entradaPct() + '% (início da produção na China)', '', '', +(T.total * entradaPct() / 100).toFixed(2)]);
   aoa.push([]); aoa.push(['Chegada estimada', CFG.prazo_texto || '4 a 5 meses']); aoa.push(['Dólar de referência', CFG.dolar || '']);
   var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 12 }, { wch: 15 }, { wch: 18 }, { wch: 40 }, { wch: 10 }, { wch: 12 }, { wch: 14 }];
   var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Pedido');
