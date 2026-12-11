@@ -21,9 +21,8 @@ header h1{font-size:17px;margin:0;flex:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
 input,textarea,select{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;background:#fff}
-input:focus,textarea:focus{outline:2px solid #fca5a5;border-color:var(--red)}
 textarea{min-height:60px}
-.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;display:inline-block}
 .btn.red{background:var(--red)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid #d1d5db}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -40,10 +39,11 @@ td{padding:6px 8px;border-bottom:1px solid #f1f1f1;vertical-align:middle}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.off{opacity:.45}
 tr.det td{background:#fafafa;font-size:12px;color:#374151}
+tr.cont td{border-top:0}
 .th img{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block}
 .th .nf{width:46px;height:46px;border:1px dashed #d1d5db;border-radius:6px;font-size:10px;color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center}
 .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;margin:1px}
-.tag.w{background:#fef3c7;color:#92400e}.tag.b{background:#fee2e2;color:#991b1b}
+.tag.w{background:#fef3c7;color:#92400e}.tag.b{background:#fee2e2;color:#991b1b}.tag.i{background:#e0f2fe;color:#075985}
 .brk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px}
 .brk span{display:flex;justify-content:space-between}
 a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
@@ -53,11 +53,11 @@ a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
 .filt input{max-width:260px}
 .filt select{max-width:220px}
 .tbl{overflow:auto;max-height:70vh}
-.banner{background:#fef3c7;border:1px solid #fcd34d;color:#78350f;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px}
+.cor{display:inline-block;background:var(--bg);border-radius:6px;padding:2px 7px;font-size:12px}
 </style>
 </head>
 <body>
-<!-- admin-ocie-v1 -->
+<!-- admin-ocie-v2 -->
 <div id="login" class="card">
   <h2>Painel da Importação Dedicada</h2>
   <p class="sub">Área restrita</p>
@@ -72,17 +72,20 @@ a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
   <img src="logo-unitoys.png" alt="Unitoys" onerror="this.style.display='none'">
   <img src="logo-ocie.png" alt="OCIE">
   <h1>Painel · Importação Dedicada OCIE</h1>
-  <a class="btn ghost" href="index.html" target="_blank" style="text-decoration:none">Abrir o site ↗</a>
+  <a class="btn ghost" href="./" target="_blank">Abrir o site ↗</a>
 </header>
 <div class="wrap">
 
   <div class="card">
     <h2><span class="step">1</span>Planilha do mês</h2>
-    <p class="sub">Envie a planilha com preço FOB, MOQ e caixa de cada item. Ela substitui a lista atual inteira.
-      <a class="lk" href="Modelo planilha OCIE.xlsx" download>Baixar o modelo da planilha</a></p>
+    <p class="sub">Uma linha por cor: CODIGO (do catálogo), COD_COR e COR, com preço FOB e mínimo de cada cor. Ela substitui a lista de preços atual inteira.
+      Itens do catálogo que não estiverem na planilha continuam no site como <b>sob consulta</b>.</p>
+    <p class="sub">
+      <a class="lk" onclick="baixarModeloCompleto()">Baixar planilha com TODOS os itens do catálogo (para preencher)</a> ·
+      <a class="lk" href="Modelo planilha OCIE.xlsx" download>Baixar modelo vazio com exemplos</a></p>
     <div id="drop" class="drop" onclick="document.getElementById('arq').click()">
       <b>Clique aqui ou arraste a planilha (.xlsx ou .csv)</b>
-      <span class="hint">As colunas são reconhecidas pelo nome: CODIGO, DESCRICAO, CATEGORIA, FOB_USD, MOQ, PCS_CAIXA, CBM_CAIXA…</span>
+      <span class="hint">Colunas reconhecidas pelo nome: CODIGO, COD_COR, COR, DESCRICAO, CATEGORIA, FOB_USD, MOQ, PCS_CAIXA, CBM_CAIXA…</span>
     </div>
     <input id="arq" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="lerArquivo(this.files[0])">
     <div id="resumoArq" class="hint"></div>
@@ -90,7 +93,8 @@ a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
 
   <div class="card">
     <h2><span class="step">2</span>Premissas do cálculo</h2>
-    <p class="sub">Valores usados em todos os itens. Um item com II_%, IPI_% ou MARKUP_% preenchido na planilha usa o valor dele. Ficam guardados só neste navegador: o site publicado não mostra FOB, custo nem margem.</p>
+    <p class="sub">Valores usados em todos os itens. Uma linha com II_%, IPI_% ou MARKUP_% preenchido usa o valor dela.
+      Ficam guardados só neste navegador: o site publicado não mostra FOB, custo nem margem.</p>
     <div class="grid" id="premissas"></div>
     <div class="grid" style="margin-top:12px;grid-template-columns:1fr 2fr">
       <div><label>WhatsApp que recebe os pedidos (com 55 + DDD)</label><input id="p_whatsapp" placeholder="5547999999999" oninput="mudouPremissa()"></div>
@@ -102,17 +106,17 @@ a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
     <h2><span class="step">3</span>Conferência dos preços</h2>
     <div class="stats" id="stats"></div>
     <div class="filt">
-      <input id="busca" placeholder="Buscar código ou nome" oninput="desenhar()">
+      <input id="busca" placeholder="Buscar código, cor ou nome" oninput="desenhar()">
       <select id="fprob" onchange="desenhar()">
-        <option value="">Todos os itens</option>
-        <option value="prob">Só itens com alerta</option>
-        <option value="semfoto">Só itens sem foto</option>
-        <option value="off">Só itens inativos</option>
+        <option value="">Todas as linhas</option>
+        <option value="prob">Só linhas com alerta</option>
+        <option value="semfoto">Só itens fora do catálogo / sem foto</option>
+        <option value="off">Só linhas inativas</option>
       </select>
     </div>
     <div class="tbl">
     <table>
-      <thead><tr><th></th><th>Código</th><th>Descrição</th><th>Categoria</th><th class="n">FOB US$</th><th class="n">MOQ</th><th class="n">Pç/cx</th><th class="n">m³/pç</th><th class="n">Custo nac. R$</th><th class="n">Preço site R$</th><th class="n">× FOB</th><th>Alertas</th></tr></thead>
+      <thead><tr><th></th><th>Código</th><th>Cor</th><th>Descrição</th><th class="n">FOB US$</th><th class="n">MOQ/cor</th><th class="n">Pç/cx</th><th class="n">m³/pç</th><th class="n">Custo nac. R$</th><th class="n">Preço site R$</th><th class="n">× FOB</th><th>Alertas</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
     </div>
@@ -120,7 +124,7 @@ a.lk{color:var(--red);cursor:pointer;text-decoration:underline;font-size:12px}
 
   <div class="card">
     <h2><span class="step">4</span>Publicar</h2>
-    <p class="sub">Baixe o arquivo <b>ocie-dados.json</b>, coloque na pasta do site (substituindo o antigo) e envie pelo GitHub Desktop. O site atualiza sozinho em 1 minuto.</p>
+    <p class="sub">Baixe o arquivo <b>ocie-dados.json</b>, coloque na pasta <b>ocie</b> do site (substituindo o antigo) e envie pelo GitHub Desktop.</p>
     <button class="btn red" id="btnPub" onclick="baixarJson()">⬇ Baixar ocie-dados.json</button>
     <button class="btn ghost" onclick="baixarConferencia()">Baixar conferência em Excel</button>
     <div id="pubHint" class="hint"></div>
@@ -218,10 +222,12 @@ var CAMPOS = [
 ];
 var ALIAS = {
   codigo: ['codigo', 'cod', 'item', 'itemno', 'item no', 'model', 'modelo', 'ref', 'referencia', 'sku', 'artno'],
+  cod_cor: ['codcor', 'codigocor', 'colorcode', 'colourcode', 'codigodacor', 'codcolor', 'skucor'],
+  cor: ['cor', 'color', 'colour', 'nomecor', 'cores'],
   descricao: ['descricao', 'desc', 'description', 'nome', 'produto', 'name', 'productname'],
   categoria: ['categoria', 'category', 'grupo', 'linha'],
   fob_usd: ['fobusd', 'fob', 'fobprice', 'price', 'preco', 'precofob', 'unitprice', 'usd', 'precousd'],
-  moq: ['moq', 'minimo', 'qtdminima', 'minqty', 'minorder'],
+  moq: ['moq', 'minimo', 'qtdminima', 'minqty', 'minorder', 'moqcor'],
   pcs_caixa: ['pcscaixa', 'pcsctn', 'pcsporcaixa', 'qtyctn', 'pccaixa', 'pecasporcaixa', 'pcs', 'qtdcaixa', 'pcsperctn'],
   cbm_caixa: ['cbmcaixa', 'cbm', 'cbmctn', 'm3', 'm3caixa', 'volume', 'packagecbm', 'meas'],
   ii_pct: ['ii', 'iipct', 'ii%'],
@@ -233,36 +239,33 @@ var ALIAS = {
 };
 
 var P = JSON.parse(JSON.stringify(PREMISSAS_PADRAO));
-var ITENS = [];
-var FOTOS = {};
+var LINHAS = [];   // uma por cor
+var CAT = {};      // catálogo: codigo -> {p,f,s,n,b,m,c,d,k}
 var abertos = {};
 
 function entrar() {
-  if (document.getElementById('senha').value !== SENHA) {
-    document.getElementById('erroLogin').textContent = 'Senha incorreta.'; return;
-  }
+  if (document.getElementById('senha').value !== SENHA) { document.getElementById('erroLogin').textContent = 'Senha incorreta.'; return; }
   try { sessionStorage.setItem('ocieAdm', '1'); } catch (e) {}
   iniciar();
 }
 function iniciar() {
   document.getElementById('login').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  montarPremissas();
   Promise.all([
-    fetch('indice-fotos.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    fetch('catalogo.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return { itens: {} }; }),
     fetch('ocie-dados.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
   ]).then(function (res) {
-    FOTOS = res[0] || {};
-    var d = res[1];
-    var salvo = null;
+    CAT = (res[0] && res[0].itens) || {};
+    var d = res[1], salvo = null;
     try { salvo = JSON.parse(localStorage.getItem('ociePremissas') || 'null'); if (salvo) for (var k in salvo) P[k] = salvo[k]; } catch (e) {}
     if (d) {
       var cfg = d.config || {};
       ['prazo_texto', 'whatsapp', 'condicoes'].forEach(function (k) { if (cfg[k] !== undefined && !(salvo && salvo[k])) P[k] = cfg[k]; });
-      document.getElementById('resumoArq').textContent = 'Hoje o site tem ' + (d.itens || []).length + ' itens (publicados em ' + (d.atualizado || '?') + ', dólar R$ ' + brl(cfg.dolar) + '). Envie a planilha para recalcular.';
+      var nc = 0; (d.itens || []).forEach(function (i) { nc += (i.cores || []).length; });
+      document.getElementById('resumoArq').textContent = 'Catálogo: ' + Object.keys(CAT).length + ' itens. Hoje o site tem preço em ' + (d.itens || []).length +
+        ' itens / ' + nc + ' cores (publicado em ' + (d.atualizado || '?') + '). Envie a planilha para recalcular.';
     }
-    montarPremissas();
-    desenhar();
+    montarPremissas(); desenhar();
   });
 }
 try { if (sessionStorage.getItem('ocieAdm') === '1') iniciar(); } catch (e) {}
@@ -270,8 +273,7 @@ try { if (sessionStorage.getItem('ocieAdm') === '1') iniciar(); } catch (e) {}
 function montarPremissas() {
   var h = '';
   CAMPOS.forEach(function (c) {
-    var t = c[2] === null ? 'text' : 'number';
-    h += '<div><label>' + c[1] + '</label><input id="p_' + c[0] + '" type="' + t + '"' + (c[2] ? ' step="' + c[2] + '"' : '') +
+    h += '<div><label>' + c[1] + '</label><input id="p_' + c[0] + '" type="' + (c[2] === null ? 'text' : 'number') + '"' + (c[2] ? ' step="' + c[2] + '"' : '') +
       ' value="' + (P[c[0]] === undefined ? '' : P[c[0]]) + '" oninput="mudouPremissa()"></div>';
   });
   document.getElementById('premissas').innerHTML = h;
@@ -279,10 +281,7 @@ function montarPremissas() {
   document.getElementById('p_condicoes').value = P.condicoes || '';
 }
 function mudouPremissa() {
-  CAMPOS.forEach(function (c) {
-    var v = document.getElementById('p_' + c[0]).value;
-    P[c[0]] = c[2] === null ? v : num(v);
-  });
+  CAMPOS.forEach(function (c) { var v = document.getElementById('p_' + c[0]).value; P[c[0]] = c[2] === null ? v : num(v); });
   P.whatsapp = document.getElementById('p_whatsapp').value.replace(/\D/g, '');
   P.condicoes = document.getElementById('p_condicoes').value;
   try { localStorage.setItem('ociePremissas', JSON.stringify(P)); } catch (e) {}
@@ -295,9 +294,8 @@ var drop = document.getElementById('drop');
 ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('on'); }); });
 drop.addEventListener('drop', function (ev) { if (ev.dataTransfer.files[0]) lerArquivo(ev.dataTransfer.files[0]); });
 
-function norm(s) {
-  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]/g, '');
-}
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]/g, ''); }
+function txt(v) { return String(v == null ? '' : v).trim().replace(/\.0$/, ''); }
 function lerArquivo(f) {
   if (!f) return;
   var rd = new FileReader();
@@ -305,35 +303,36 @@ function lerArquivo(f) {
     var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
     var ws = wb.Sheets['Itens'] || wb.Sheets[wb.SheetNames[0]];
     var linhas = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-    // acha a linha de cabeçalho (a primeira que tem algo parecido com código e preço)
     var hi = -1, mapa = {};
     for (var r = 0; r < Math.min(linhas.length, 15) && hi < 0; r++) {
       var m = mapear(linhas[r]);
       if (m.codigo !== undefined && m.fob_usd !== undefined) { hi = r; mapa = m; }
     }
     if (hi < 0) { alert('Não encontrei as colunas de CÓDIGO e PREÇO FOB nesta planilha. Use o modelo.'); return; }
-    var novos = [], vistos = {}, dup = 0;
+    var novas = [], vistos = {}, dup = 0, semPreco = 0;
     for (var i = hi + 1; i < linhas.length; i++) {
       var L = linhas[i];
       var g = function (k) { return mapa[k] === undefined ? '' : L[mapa[k]]; };
-      var cod = String(g('codigo')).trim().toUpperCase().replace(/\.0$/, '');
-      if (!cod || isNaN(num(g('fob_usd')))) continue;
-      if (vistos[cod]) { dup++; continue; }
-      vistos[cod] = 1;
-      var at = String(g('ativo')).trim().toUpperCase();
-      novos.push({
-        codigo: cod, descricao: String(g('descricao')).trim(), categoria: String(g('categoria')).trim() || 'Outros',
+      var cod = txt(g('codigo')).toUpperCase();
+      if (!cod || /^c[oó]digo/i.test(cod)) continue;
+      if (isNaN(num(g('fob_usd')))) { semPreco++; continue; }
+      var codCor = txt(g('cod_cor')).toUpperCase() || cod;
+      if (vistos[codCor]) { dup++; continue; }
+      vistos[codCor] = 1;
+      var at = txt(g('ativo')).toUpperCase();
+      var opc = function (k) { return txt(g(k)) === '' ? '' : num(g(k)); };
+      novas.push({
+        codigo: cod, cod_cor: codCor, cor: txt(g('cor')), descricao: txt(g('descricao')), categoria: txt(g('categoria')),
         fob_usd: num(g('fob_usd')), moq: num(g('moq')), pcs_caixa: num(g('pcs_caixa')), cbm_caixa: num(g('cbm_caixa')),
-        ii_pct: g('ii_pct') === '' ? '' : num(g('ii_pct')), ipi_pct: g('ipi_pct') === '' ? '' : num(g('ipi_pct')),
-        markup_pct: g('markup_pct') === '' ? '' : num(g('markup_pct')),
-        ncm: String(g('ncm')).trim(), ativo: !(at === 'N' || at === 'NAO' || at === 'NÃO' || at === '0' || at === 'INATIVO'),
-        obs: String(g('obs')).trim()
+        ii_pct: opc('ii_pct'), ipi_pct: opc('ipi_pct'), markup_pct: opc('markup_pct'),
+        ncm: txt(g('ncm')), ativo: !(at === 'N' || at === 'NAO' || at === 'NÃO' || at === '0' || at === 'INATIVO'), obs: txt(g('obs'))
       });
     }
-    ITENS = novos;
-    var reconhecidas = Object.keys(mapa).join(', ');
-    document.getElementById('resumoArq').innerHTML = '<b>' + f.name + '</b>: ' + novos.length + ' itens lidos' +
-      (dup ? ' · ' + dup + ' códigos repetidos ignorados' : '') + '<br>Colunas reconhecidas: ' + reconhecidas;
+    LINHAS = novas;
+    var itens = {}; novas.forEach(function (l) { itens[l.codigo] = 1; });
+    document.getElementById('resumoArq').innerHTML = '<b>' + esc(f.name) + '</b>: ' + novas.length + ' cores em ' + Object.keys(itens).length + ' itens' +
+      (dup ? ' · ' + dup + ' códigos de cor repetidos ignorados' : '') + (semPreco ? ' · ' + semPreco + ' linhas sem preço FOB (ficam sob consulta)' : '') +
+      '<br>Colunas reconhecidas: ' + Object.keys(mapa).join(', ') + (mapa.cod_cor === undefined ? ' <b style="color:#d97706">— sem coluna COD_COR: cada item vira cor única</b>' : '');
     desenhar();
   };
   rd.readAsArrayBuffer(f);
@@ -341,8 +340,7 @@ function lerArquivo(f) {
 function mapear(cab) {
   var m = {};
   cab.forEach(function (c, i) {
-    var n = norm(c);
-    if (!n) return;
+    var n = norm(c); if (!n) return;
     for (var k in ALIAS) {
       if (m[k] !== undefined) continue;
       if (ALIAS[k].some(function (a) { return norm(a) === n; })) { m[k] = i; return; }
@@ -351,43 +349,58 @@ function mapear(cab) {
   return m;
 }
 
+// dados completos da linha (planilha + catálogo para o que faltar)
+function completa(l) {
+  var c = CAT[l.codigo] || {};
+  var o = Object.assign({}, l);
+  o._cbmCat = !(l.cbm_caixa > 0) && c.c > 0;
+  o._pcsCat = !(l.pcs_caixa > 0) && c.k > 0;
+  if (o._cbmCat) o.cbm_caixa = c.c;
+  if (o._pcsCat) o.pcs_caixa = c.k;
+  return o;
+}
+
 // ---------- validação e tabela ----------
-function alertas(it, c) {
-  var a = [];
-  if (!(it.fob_usd > 0)) a.push(['b', 'sem preço FOB']);
-  if (!(it.moq > 0)) a.push(['b', 'sem MOQ']);
-  if (!(it.cbm_caixa > 0)) a.push(['w', 'sem m³ (frete = 0)']);
-  if (!(it.pcs_caixa > 0)) a.push(['w', 'sem pç/caixa (usando 1)']);
-  if (it.moq > 0 && it.pcs_caixa > 1 && it.moq % it.pcs_caixa) a.push(['w', 'MOQ não fecha caixa']);
-  if (!it.descricao) a.push(['w', 'sem descrição']);
-  if (!FOTOS[it.codigo]) a.push(['w', 'sem foto']);
+function alertas(l, c) {
+  var a = [], cat = CAT[l.codigo];
+  if (!(l.fob_usd > 0)) a.push(['b', 'sem preço FOB']);
+  if (!(l.moq > 0)) a.push(['b', 'sem MOQ']);
+  if (!(l.cbm_caixa > 0)) a.push(['w', 'sem m³ (frete = 0)']);
+  if (l._cbmCat) a.push(['i', 'm³ do catálogo']);
+  if (!(l.pcs_caixa > 0)) a.push(['w', 'sem pç/caixa (usando 1)']);
+  if (l._pcsCat) a.push(['i', 'pç/cx do catálogo']);
+  if (l.moq > 0 && l.pcs_caixa > 1 && l.moq % l.pcs_caixa) a.push(['w', 'MOQ não fecha caixa']);
+  if (!cat) a.push(['w', 'código fora do catálogo (sem foto)']);
+  if (!l.cor && l.cod_cor !== l.codigo) a.push(['w', 'sem nome da cor']);
   if (c.cbm_unit > 1.5) a.push(['w', 'm³ alto: conferir']);
   return a;
 }
-function brl(v) { return isNaN(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function brl(v) { return (v === '' || isNaN(v)) ? '—' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function nomeItem(l) { var c = CAT[l.codigo] || {}; return l.descricao || c.n || c.s || ''; }
 
 function desenhar() {
   var q = norm(document.getElementById('busca').value), fp = document.getElementById('fprob').value;
-  var nAtivo = 0, nProb = 0, nFoto = 0, nBloq = 0, h = '', mostrados = 0;
-  ITENS.forEach(function (it, idx) {
-    var c = calcularItem(it, P), al = alertas(it, c);
+  var nAt = 0, nProb = 0, nFora = 0, nBloq = 0, h = '', mostr = 0, itens = {}, ant = null;
+  LINHAS.forEach(function (l0, idx) {
+    var l = completa(l0), c = calcularItem(l, P), al = alertas(l, c), cat = CAT[l.codigo];
     var bloq = al.some(function (x) { return x[0] === 'b'; });
-    if (it.ativo) nAtivo++;
-    if (al.length) nProb++;
-    if (!FOTOS[it.codigo]) nFoto++;
-    if (bloq && it.ativo) nBloq++;
-    if (q && norm(it.codigo + ' ' + it.descricao).indexOf(q) < 0) return;
-    if (fp === 'prob' && !al.length) return;
-    if (fp === 'semfoto' && FOTOS[it.codigo]) return;
-    if (fp === 'off' && it.ativo) return;
-    if (++mostrados > 600) return;
-    var f = FOTOS[it.codigo];
-    h += '<tr class="' + (it.ativo ? '' : 'off') + '">' +
-      '<td class="th">' + (f ? '<img loading="lazy" src="' + f.foto + '">' : '<div class="nf">sem foto</div>') + '</td>' +
-      '<td><b>' + esc(it.codigo) + '</b>' + (f ? '<br><span class="hint">pág. ' + f.pagina + '</span>' : '') + '</td>' +
-      '<td>' + esc(it.descricao) + '</td><td>' + esc(it.categoria) + '</td>' +
-      '<td class="n">' + brl(it.fob_usd) + '</td><td class="n">' + (it.moq || '—') + '</td><td class="n">' + (it.pcs_caixa || '—') + '</td>' +
+    if (l.ativo) { nAt++; if (!bloq) itens[l.codigo] = 1; }
+    if (al.some(function (x) { return x[0] !== 'i'; })) nProb++;
+    if (!cat) nFora++;
+    if (bloq && l.ativo) nBloq++;
+    if (q && norm(l.codigo + ' ' + l.cod_cor + ' ' + l.cor + ' ' + nomeItem(l)).indexOf(q) < 0) return;
+    if (fp === 'prob' && !al.some(function (x) { return x[0] !== 'i'; })) return;
+    if (fp === 'semfoto' && cat) return;
+    if (fp === 'off' && l.ativo) return;
+    if (++mostr > 800) return;
+    var mesmo = ant === l.codigo; ant = l.codigo;
+    h += '<tr class="' + (l.ativo ? '' : 'off') + (mesmo ? ' cont' : '') + '">' +
+      '<td class="th">' + (mesmo ? '' : (cat ? '<img loading="lazy" src="' + cat.f + '">' : '<div class="nf">sem foto</div>')) + '</td>' +
+      '<td>' + (mesmo ? '' : '<b>' + esc(l.codigo) + '</b>' + (cat ? '<br><span class="hint">pág. ' + cat.p + '</span>' : '')) + '</td>' +
+      '<td><span class="cor">' + esc(l.cor || 'cor única') + '</span><br><span class="hint">' + esc(l.cod_cor) + '</span></td>' +
+      '<td>' + (mesmo ? '' : esc(nomeItem(l))) + '</td>' +
+      '<td class="n">' + brl(l.fob_usd) + '</td><td class="n">' + (l.moq || '—') + '</td><td class="n">' + (l.pcs_caixa || '—') + '</td>' +
       '<td class="n">' + (c.cbm_unit ? c.cbm_unit.toFixed(3) : '—') + '</td>' +
       '<td class="n">' + brl(c.custo) + '</td><td class="n"><b>' + brl(c.preco) + '</b></td>' +
       '<td class="n">' + (isNaN(c.fator) ? '—' : c.fator.toFixed(2)) + '</td>' +
@@ -401,40 +414,41 @@ function desenhar() {
         .map(function (x) { return '<span>' + x[0] + ' <b>R$ ' + brl(x[1]) + '</b></span>'; }).join('') + '</div></td></tr>';
     }
   });
-  if (mostrados > 600) h += '<tr><td colspan="12" class="hint">Mostrando 600 de ' + mostrados + '. Use a busca para achar os demais.</td></tr>';
-  document.getElementById('tb').innerHTML = h || '<tr><td colspan="12" class="hint" style="padding:20px">Nenhum item. Envie a planilha no passo 1.</td></tr>';
+  if (mostr > 800) h += '<tr><td colspan="12" class="hint">Mostrando 800 de ' + mostr + ' linhas. Use a busca para achar as demais.</td></tr>';
+  document.getElementById('tb').innerHTML = h || '<tr><td colspan="12" class="hint" style="padding:20px">Nenhuma linha. Envie a planilha no passo 1.</td></tr>';
+  var nCat = Object.keys(CAT).length, comPreco = Object.keys(itens).length;
   document.getElementById('stats').innerHTML =
-    '<div class="stat"><b>' + ITENS.length + '</b>itens na planilha</div>' +
-    '<div class="stat ok"><b>' + nAtivo + '</b>ativos no site</div>' +
-    '<div class="stat ' + (nProb ? 'warn' : 'ok') + '"><b>' + nProb + '</b>com alerta</div>' +
-    '<div class="stat ' + (nFoto ? 'warn' : 'ok') + '"><b>' + nFoto + '</b>sem foto</div>' +
-    '<div class="stat ' + (nBloq ? 'bad' : 'ok') + '"><b>' + nBloq + '</b>ativos sem preço ou MOQ (não vão para o site)</div>';
-  document.getElementById('btnPub').disabled = !ITENS.length;
+    '<div class="stat"><b>' + LINHAS.length + '</b>cores na planilha</div>' +
+    '<div class="stat ok"><b>' + comPreco + '</b>itens com preço no site</div>' +
+    '<div class="stat"><b>' + Math.max(0, nCat - comPreco) + '</b>itens do catálogo sob consulta</div>' +
+    '<div class="stat ' + (nProb ? 'warn' : 'ok') + '"><b>' + nProb + '</b>linhas com alerta</div>' +
+    '<div class="stat ' + (nFora ? 'warn' : 'ok') + '"><b>' + nFora + '</b>fora do catálogo</div>' +
+    '<div class="stat ' + (nBloq ? 'bad' : 'ok') + '"><b>' + nBloq + '</b>sem preço ou MOQ (não vão para o site)</div>';
+  document.getElementById('btnPub').disabled = !LINHAS.length;
 }
 function abrir(i) { abertos[i] = !abertos[i]; desenhar(); }
 
 // ---------- publicar ----------
-function hoje() {
-  var d = new Date();
-  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-}
+function hoje() { var d = new Date(); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
 function gerarDados() {
-  var itens = [];
-  ITENS.forEach(function (it) {
-    var c = calcularItem(it, P);
-    var ok = it.ativo && it.fob_usd > 0 && it.moq > 0 && c.preco > 0;
-    if (!ok) return;
-    var f = FOTOS[it.codigo];
-    var pcs = Math.max(1, it.pcs_caixa || 1);
-    itens.push({
-      codigo: it.codigo, descricao: it.descricao, categoria: it.categoria || 'Outros', obs: it.obs || '',
-      preco: c.preco, moq: it.moq, multiplo: pcs, pcs_caixa: pcs, cbm_unit: +c.cbm_unit.toFixed(5),
-      foto: f ? f.foto : '', pagina: f ? f.pagina : null
-    });
+  var por = {}, ordem = [];
+  LINHAS.forEach(function (l0) {
+    var l = completa(l0), c = calcularItem(l, P);
+    if (!(l.ativo && l.fob_usd > 0 && l.moq > 0 && c.preco > 0)) return;
+    var pcs = Math.max(1, l.pcs_caixa || 1);
+    if (!por[l.codigo]) {
+      por[l.codigo] = { codigo: l.codigo, descricao: '', categoria: '', obs: '', cores: [] };
+      ordem.push(l.codigo);
+    }
+    var it = por[l.codigo];
+    if (!it.descricao && l.descricao) it.descricao = l.descricao;
+    if (!it.categoria && l.categoria) it.categoria = l.categoria;
+    if (!it.obs && l.obs) it.obs = l.obs;
+    it.cores.push({ cod: l.cod_cor, cor: l.cor, preco: c.preco, moq: l.moq, multiplo: pcs, cbm_unit: +c.cbm_unit.toFixed(5) });
   });
   // só o que o lojista pode ver: nada de FOB, custo ou margem
   var config = { dolar: P.dolar, prazo_texto: P.prazo_texto, whatsapp: P.whatsapp, condicoes: P.condicoes };
-  return { versao: 1, atualizado: hoje(), exemplo: false, config: config, itens: itens };
+  return { versao: 2, atualizado: hoje(), exemplo: false, config: config, itens: ordem.map(function (k) { return por[k]; }) };
 }
 function baixar(nome, conteudo, tipo) {
   var b = new Blob([conteudo], { type: tipo }); var a = document.createElement('a');
@@ -442,24 +456,47 @@ function baixar(nome, conteudo, tipo) {
 }
 function baixarJson() {
   if (!P.whatsapp) { if (!confirm('O WhatsApp que recebe os pedidos está vazio. Baixar mesmo assim?')) return; }
-  var d = gerarDados();
+  var d = gerarDados(), nc = 0; d.itens.forEach(function (i) { nc += i.cores.length; });
   baixar('ocie-dados.json', JSON.stringify(d), 'application/json');
-  document.getElementById('pubHint').textContent = d.itens.length + ' itens publicados com dólar R$ ' + brl(P.dolar) + '. Agora coloque o arquivo na pasta do site e envie pelo GitHub Desktop.';
+  document.getElementById('pubHint').textContent = d.itens.length + ' itens / ' + nc + ' cores com preço, dólar R$ ' + brl(P.dolar) +
+    '. Coloque o arquivo na pasta ocie do site e envie pelo GitHub Desktop.';
 }
 function baixarConferencia() {
-  var rows = ITENS.map(function (it) {
-    var c = calcularItem(it, P);
-    return { Codigo: it.codigo, Descricao: it.descricao, Categoria: it.categoria, Ativo: it.ativo ? 'S' : 'N', FOB_USD: it.fob_usd, MOQ: it.moq,
-      Pcs_caixa: it.pcs_caixa, CBM_caixa: it.cbm_caixa, CBM_peca: +c.cbm_unit.toFixed(5), FOB_BRL: c.fob_brl, Frete: c.frete, Seguro: c.seguro,
+  var rows = LINHAS.map(function (l0) {
+    var l = completa(l0), c = calcularItem(l, P);
+    return { Codigo: l.codigo, Cod_cor: l.cod_cor, Cor: l.cor, Descricao: nomeItem(l), Ativo: l.ativo ? 'S' : 'N', FOB_USD: l.fob_usd, MOQ_cor: l.moq,
+      Pcs_caixa: l.pcs_caixa, CBM_caixa: l.cbm_caixa, CBM_peca: +c.cbm_unit.toFixed(5), FOB_BRL: c.fob_brl, Frete: c.frete, Seguro: c.seguro,
       Valor_aduaneiro: c.valor_aduaneiro, II: c.ii, IPI: c.ipi, PIS: c.pis, COFINS: c.cofins, AFRMM: c.afrmm, ICMS: c.icms,
       Despesas: c.despesas, Custo_nacionalizado: c.custo, Preco_site: c.preco, Fator_sobre_FOB: +(c.fator || 0).toFixed(3),
-      Alertas: alertas(it, c).map(function (x) { return x[1]; }).join('; ') };
+      Alertas: alertas(l, c).map(function (x) { return x[1]; }).join('; ') };
   });
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Conferencia');
-  var pr = CAMPOS.map(function (c) { return { Premissa: c[1], Valor: P[c[0]] }; });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pr), 'Premissas');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(CAMPOS.map(function (c) { return { Premissa: c[1], Valor: P[c[0]] }; })), 'Premissas');
   XLSX.writeFile(wb, 'Conferencia OCIE ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+// planilha pronta com todos os itens do catálogo, para a OCIE / Unitoys preencher preço e cores
+function baixarModeloCompleto() {
+  var cab = ['CODIGO', 'COD_COR', 'COR', 'DESCRICAO', 'CATEGORIA', 'FOB_USD', 'MOQ', 'PCS_CAIXA', 'CBM_CAIXA', 'II_%', 'IPI_%', 'MARKUP_%', 'NCM', 'ATIVO', 'OBS', 'PAGINA_CATALOGO', 'ESPEC_CATALOGO'];
+  var aoa = [cab];
+  Object.keys(CAT).forEach(function (k) {
+    var c = CAT[k];
+    var esp = [c.b ? 'Bateria ' + c.b : '', c.m ? 'Motor ' + c.m : '', c.d ? 'Caixa ' + c.d + ' cm' : ''].filter(Boolean).join(' · ');
+    aoa.push([k, '', '', c.n || '', c.s || '', '', '', c.k || '', c.c || '', '', '', '', '', 'S', '', c.p, esp]);
+  });
+  var ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 26 }, { wch: 22 }, { wch: 9 }, { wch: 7 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 6 }, { wch: 9 }, { wch: 11 }, { wch: 6 }, { wch: 16 }, { wch: 9 }, { wch: 40 }];
+  ws['!autofilter'] = { ref: 'A1:Q' + aoa.length };
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Itens');
+  var aj = [['Como preencher'], [''],
+    ['Uma linha por COR. Se o item tem 3 cores, copie a linha 3 vezes e preencha COD_COR e COR em cada uma.'],
+    ['CODIGO = código do catálogo (não mude). COD_COR = código da cor que a OCIE usa. COR = nome da cor em português.'],
+    ['FOB_USD = preço por peça em dólar. MOQ = mínimo da fábrica POR COR.'],
+    ['PCS_CAIXA e CBM_CAIXA já vieram do catálogo quando foi possível ler: confira.'],
+    ['Linhas sem FOB_USD continuam no site como "sob consulta".'],
+    ['PAGINA_CATALOGO e ESPEC_CATALOGO são só para consulta: o painel ignora.']];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aj), 'Como preencher');
+  XLSX.writeFile(wb, 'Planilha OCIE - todos os itens do catalogo.xlsx');
 }
 </script>
 </body>
