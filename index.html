@@ -1573,22 +1573,33 @@ init();
     <div class="barra-rodape-track"><div class="barra-rodape-fill" id="barraFill"></div></div>
   </div>
 </div>
-<!-- clima-natal-v1: neve + "Boas Festas". Liga sozinho de 1 a 31 de dezembro e some em janeiro. Teste: ?neve=1 (forcar) / ?neve=0 (desligar) -->
+<!-- clima-natal-v2: neve, gorrinho no logo, pisca-pisca, neve nos cards e faixa "Feliz Natal". Liga sozinho de 1 a 31 de dezembro e some em janeiro. Teste: ?neve=1 (forcar) / ?neve=0 (desligar) -->
 <style>
   #neve-natal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
   .natal-faixa{display:inline-block;margin:0 auto 12px;background:rgba(255,255,255,0.16);border:1.5px solid rgba(255,255,255,0.45);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:5px 14px;border-radius:20px;letter-spacing:.3px}
+  body.natal .logo-header{position:relative}
+  .natal-gorro{position:absolute;left:-9px;top:-8px;width:30px;height:27px;transform:rotate(-24deg);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  .natal-luzes{position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;z-index:101;overflow:hidden}
+  .natal-luzes svg.fio{position:absolute;left:0;top:-2px;width:100%;height:10px}
+  .natal-luz{position:absolute;top:4px;width:7px;height:11px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:natalPisca 1.6s ease-in-out infinite}
+  .natal-luz::before{content:"";position:absolute;left:1px;top:-3px;width:5px;height:4px;background:#3a4a3f;border-radius:1px}
+  @keyframes natalPisca{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.7)}}
+  body.natal .card-image-area::after{content:"";position:absolute;left:0;right:0;top:0;height:18px;pointer-events:none;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 0H120V7C114 7 112 12 108 12C104 12 104 8 98 8C93 8 92 15 87 15C82 15 83 8 76 8C70 8 70 11 64 11C58 11 58 7 52 7C46 7 46 16 40 16C34 16 35 8 28 8C22 8 22 12 16 12C10 12 9 7 0 7Z' fill='%23cfe6f3'/%3E%3Cpath d='M0 0H120V5C114 5 112 10 108 10C104 10 104 6 98 6C93 6 92 13 87 13C82 13 83 6 76 6C70 6 70 9 64 9C58 9 58 5 52 5C46 5 46 14 40 14C34 14 35 6 28 6C22 6 22 10 16 10C10 10 9 5 0 5Z' fill='%23ffffff'/%3E%3C/svg%3E") 0 0/120px 18px repeat-x;filter:drop-shadow(0 1px 1px rgba(20,110,160,.25))}
+  body.natal .card-cat-tag,body.natal .card-cod{z-index:4}
+  @media (max-width:600px){body.natal .card-image-area::after{height:13px;background-size:90px 13px}}
+  @media (prefers-reduced-motion: reduce){.natal-luz{animation:none}}
 </style>
 <script>
 (function(){
   try{
     var q=(location.search||'').toLowerCase();
-    var hoje=new Date();
-    var ligado=hoje.getMonth()===11;                 // dezembro (0=jan ... 11=dez)
+    var ligado=new Date().getMonth()===11;           // dezembro (0=jan ... 11=dez)
     if(q.indexOf('neve=1')>-1) ligado=true;
     if(q.indexOf('neve=0')>-1) ligado=false;
     if(!ligado) return;
+    document.body.classList.add('natal');
 
-    // faixa "Boas Festas" no topo azul
+    // faixa "Feliz Natal" no topo azul
     var hero=document.querySelector('.hero');
     if(hero){
       var f=document.createElement('div');
@@ -1597,6 +1608,40 @@ init();
       hero.insertBefore(f,hero.firstChild);
     }
 
+    // gorrinho de Papai Noel no logo
+    var logo=document.querySelector('.logo-header');
+    if(logo){
+      var g=document.createElement('div');
+      g.innerHTML='<svg class="natal-gorro" viewBox="0 0 40 36" aria-hidden="true">'+
+        '<path d="M6 27 C9 13 18 3 30 5 C36 6 38 12 35 17 C33 13 29 11 26 13 C27 18 30 23 33 27 Z" fill="#D7262F"/>'+
+        '<path d="M14 9 C19 5 25 4 30 5 C27 6 22 8 18 12 Z" fill="#F0444C" opacity=".6"/>'+
+        '<rect x="3" y="25" width="33" height="8" rx="4" fill="#fff"/>'+
+        '<circle cx="35" cy="18" r="4.5" fill="#fff"/></svg>';
+      logo.appendChild(g.firstChild);
+    }
+
+    // pisca-pisca embaixo do cabecalho
+    var header=document.querySelector('header');
+    var luzes=null;
+    function montarLuzes(){
+      if(!header) return;
+      if(!luzes){ luzes=document.createElement('div'); luzes.className='natal-luzes'; luzes.setAttribute('aria-hidden','true'); header.appendChild(luzes); }
+      var w=header.clientWidth||window.innerWidth, passo=34, n=Math.max(8,Math.floor(w/passo));
+      var cores=['#FF3B3B','#FFD23F','#2ECC71','#29ABE2','#FF7AD9'];
+      var html='<svg class="fio" viewBox="0 0 '+w+' 10" preserveAspectRatio="none"><path d="';
+      for(var i=0;i<=n;i++){ var x=i*w/n; html+=(i?' Q '+(x-w/n/2)+' 9 '+x+' 2':'M 0 2'); }
+      html+='" stroke="#2f4a3a" stroke-width="1.4" fill="none"/></svg>';
+      for(var k=0;k<n;k++){
+        var cx=(k+0.5)*w/n-3.5;
+        html+='<span class="natal-luz" style="left:'+cx.toFixed(1)+'px;background:'+cores[k%cores.length]+
+              ';box-shadow:0 0 6px '+cores[k%cores.length]+';animation-delay:'+((k%3)*0.53).toFixed(2)+'s"></span>';
+      }
+      luzes.innerHTML=html;
+    }
+    montarLuzes();
+    var tm; window.addEventListener('resize',function(){ clearTimeout(tm); tm=setTimeout(montarLuzes,200); });
+
+    // neve caindo
     var menosMovimento=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var cv=document.createElement('canvas');
     cv.id='neve-natal';
@@ -1604,7 +1649,6 @@ init();
     document.body.appendChild(cv);
     var ctx=cv.getContext('2d');
     if(!ctx) return;
-
     var W=0,H=0,dpr=1,flocos=[];
     function novo(topo){
       var r=Math.random()*2.8+1.6;
@@ -1624,7 +1668,6 @@ init();
     }
     medir();
     window.addEventListener('resize',medir);
-
     function desenhar(){
       ctx.clearRect(0,0,W,H);
       for(var i=0;i<flocos.length;i++){
@@ -1659,7 +1702,7 @@ init();
   }catch(e){ /* enfeite: se der qualquer erro, o site segue normal */ }
 })();
 </script>
-<!-- /clima-natal-v1 -->
+<!-- /clima-natal-v2 -->
 
 </body>
 </html>
