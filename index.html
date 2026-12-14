@@ -1573,10 +1573,14 @@ init();
     <div class="barra-rodape-track"><div class="barra-rodape-fill" id="barraFill"></div></div>
   </div>
 </div>
-<!-- clima-natal-v2: neve, gorrinho no logo, pisca-pisca, neve nos cards e faixa "Feliz Natal". Liga sozinho de 1 a 31 de dezembro e some em janeiro. Teste: ?neve=1 (forcar) / ?neve=0 (desligar) -->
+<!-- clima-natal-v3: neve, gorrinho no logo, pisca-pisca, neve nos cards, faixa "Feliz Natal" e video de Natal. Liga sozinho de 1 a 31 de dezembro e some em janeiro. Teste: ?neve=1 (forcar) / ?neve=0 (desligar) -->
 <style>
   #neve-natal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
   .natal-faixa{display:inline-block;margin:0 auto 12px;background:rgba(255,255,255,0.16);border:1.5px solid rgba(255,255,255,0.45);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:5px 14px;border-radius:20px;letter-spacing:.3px}
+  .natal-video-box{max-width:720px;margin:18px auto 4px;padding:0 16px;position:relative}
+  .natal-video-box video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#0b2a44;box-shadow:0 6px 22px rgba(14,110,156,.28);border:3px solid #fff}
+  .natal-video-fechar{position:absolute;top:8px;right:26px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:16px;font-weight:900;cursor:pointer;z-index:2;line-height:30px}
+  @media (max-width:600px){.natal-video-box{margin:12px auto 2px;padding:0 10px}.natal-video-box video{border-radius:12px}.natal-video-fechar{right:18px}}
   body.natal .logo-header{position:relative}
   .natal-gorro{position:absolute;left:-9px;top:-8px;width:30px;height:27px;transform:rotate(-24deg);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
   .natal-luzes{position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;z-index:101;overflow:hidden}
@@ -1606,6 +1610,22 @@ init();
       f.className='natal-faixa';
       f.textContent='🎄 Feliz Natal e um próspero 2027! ✨';
       hero.insertBefore(f,hero.firstChild);
+    }
+
+    // video de Natal logo abaixo do topo azul (sem som, repete sozinho; o X esconde ate fechar o navegador)
+    var fechouVideo=false; try{ fechouVideo=sessionStorage.getItem('natalVideoFechado')==='1'; }catch(e){}
+    if(hero && !fechouVideo){
+      var box=document.createElement('div');
+      box.className='natal-video-box';
+      box.innerHTML='<button class="natal-video-fechar" type="button" aria-label="Fechar video">\u2715</button>'+
+        '<video src="natal/natal-unitoys.mp4" poster="natal/natal-unitoys.jpg" autoplay muted loop playsinline preload="metadata"></video>';
+      hero.parentNode.insertBefore(box,hero.nextSibling);
+      var vid=box.querySelector('video'); vid.muted=true;
+      var pr=vid.play&&vid.play(); if(pr&&pr.catch) pr.catch(function(){});
+      box.querySelector('.natal-video-fechar').onclick=function(){
+        try{ sessionStorage.setItem('natalVideoFechado','1'); }catch(e){}
+        vid.pause(); box.parentNode.removeChild(box);
+      };
     }
 
     // gorrinho de Papai Noel no logo
@@ -1702,7 +1722,7 @@ init();
   }catch(e){ /* enfeite: se der qualquer erro, o site segue normal */ }
 })();
 </script>
-<!-- /clima-natal-v2 -->
+<!-- /clima-natal-v3 -->
 
 </body>
 </html>
