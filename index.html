@@ -1573,5 +1573,93 @@ init();
     <div class="barra-rodape-track"><div class="barra-rodape-fill" id="barraFill"></div></div>
   </div>
 </div>
+<!-- clima-natal-v1: neve + "Boas Festas". Liga sozinho de 1 a 31 de dezembro e some em janeiro. Teste: ?neve=1 (forcar) / ?neve=0 (desligar) -->
+<style>
+  #neve-natal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
+  .natal-faixa{display:inline-block;margin:0 auto 12px;background:rgba(255,255,255,0.16);border:1.5px solid rgba(255,255,255,0.45);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:5px 14px;border-radius:20px;letter-spacing:.3px}
+</style>
+<script>
+(function(){
+  try{
+    var q=(location.search||'').toLowerCase();
+    var hoje=new Date();
+    var ligado=hoje.getMonth()===11;                 // dezembro (0=jan ... 11=dez)
+    if(q.indexOf('neve=1')>-1) ligado=true;
+    if(q.indexOf('neve=0')>-1) ligado=false;
+    if(!ligado) return;
+
+    // faixa "Boas Festas" no topo azul
+    var hero=document.querySelector('.hero');
+    if(hero){
+      var f=document.createElement('div');
+      f.className='natal-faixa';
+      f.textContent='🎄 Feliz Natal e um próspero 2027! ✨';
+      hero.insertBefore(f,hero.firstChild);
+    }
+
+    var menosMovimento=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cv=document.createElement('canvas');
+    cv.id='neve-natal';
+    cv.setAttribute('aria-hidden','true');
+    document.body.appendChild(cv);
+    var ctx=cv.getContext('2d');
+    if(!ctx) return;
+
+    var W=0,H=0,dpr=1,flocos=[];
+    function novo(topo){
+      var r=Math.random()*2.8+1.6;
+      return {x:Math.random()*W, y:topo?-10-Math.random()*H*0.3:Math.random()*H,
+              r:r, vy:r*0.35+0.25, fase:Math.random()*6.28, amp:Math.random()*0.6+0.2,
+              a:Math.random()*0.35+0.6};
+    }
+    function medir(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      W=window.innerWidth; H=window.innerHeight;
+      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      var alvo=Math.round(Math.min(90,Math.max(28,W*H/14000)));
+      if(menosMovimento) alvo=Math.round(alvo/3);
+      while(flocos.length<alvo) flocos.push(novo(false));
+      flocos.length=alvo;
+    }
+    medir();
+    window.addEventListener('resize',medir);
+
+    function desenhar(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<flocos.length;i++){
+        var p=flocos[i];
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,6.283);
+        ctx.fillStyle='rgba(255,255,255,'+p.a+')';
+        ctx.shadowColor='rgba(20,110,160,0.45)';   // contorno azulado: aparece no fundo claro
+        ctx.shadowBlur=3;
+        ctx.fill();
+      }
+      ctx.shadowBlur=0;
+    }
+    var ultimo=0;
+    function passo(t){
+      if(!document.hidden){
+        var dt=ultimo?Math.min((t-ultimo)/16.7,3):1;
+        for(var i=0;i<flocos.length;i++){
+          var p=flocos[i];
+          p.fase+=0.012*dt;
+          p.y+=p.vy*dt;
+          p.x+=Math.sin(p.fase)*p.amp*0.5*dt;
+          if(p.y>H+8){ flocos[i]=novo(true); }
+          if(p.x>W+8) p.x=-8; else if(p.x<-8) p.x=W+8;
+        }
+        desenhar();
+      }
+      ultimo=t;
+      requestAnimationFrame(passo);
+    }
+    if(menosMovimento){ desenhar(); } else { requestAnimationFrame(passo); }
+  }catch(e){ /* enfeite: se der qualquer erro, o site segue normal */ }
+})();
+</script>
+<!-- /clima-natal-v1 -->
+
 </body>
 </html>
